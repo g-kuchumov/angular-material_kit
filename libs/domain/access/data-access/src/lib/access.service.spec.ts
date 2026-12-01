@@ -7,7 +7,13 @@ import { Session } from '@amk/domain-auth-model';
 import { provideAccess } from './provide-access';
 
 function sessionFor(userId: string): Session {
-  return { userId, departmentId: 'it', issuedAt: '2026-01-01T00:00:00.000Z', expiresAt: '2026-01-01T00:15:00.000Z' };
+  const now = new Date();
+  return {
+    userId,
+    departmentId: 'it',
+    issuedAt: now.toISOString(),
+    expiresAt: new Date(now.getTime() + 15 * 60 * 1000).toISOString(),
+  };
 }
 
 describe('AccessService', () => {

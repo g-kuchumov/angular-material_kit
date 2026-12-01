@@ -27,3 +27,8 @@ export interface Session {
   readonly issuedAt: string;
   readonly expiresAt: string;
 }
+
+/** Истёкшей считается и отсутствующая сессия: гарды не пускают «пустого» пользователя. */
+export function isSessionExpired(session: Session | null, now = Date.now()): boolean {
+  return !session || new Date(session.expiresAt).getTime() <= now;
+}

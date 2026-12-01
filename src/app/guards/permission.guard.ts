@@ -5,6 +5,7 @@ import { ACCESS_API } from '@amk/domain-access-api';
 import { departmentScope, Permission } from '@amk/domain-access-model';
 import { AUTH_API } from '@amk/domain-auth-api';
 import { AccessFeedbackService } from '@amk/shared-ui-feedback';
+import { ensureFreshSession } from './ensure-session';
 
 /**
  * UX-гард для защищённых маршрутов. Право и скоуп проверяются по эффективному
@@ -15,14 +16,16 @@ import { AccessFeedbackService } from '@amk/shared-ui-feedback';
  * у которого нет предыдущей навигации, завершается на странице «нет прав».
  */
 export function permissionGuard(permission: Permission): CanMatchFn {
-  return async (_route, _segments, state) => {
+  return async (_route, segments) => {
     const auth = inject(AUTH_API);
     const access = inject(ACCESS_API);
     const feedback = inject(AccessFeedbackService);
     const router = inject(Router);
+    const returnUrl = `/${segments.map((segment) => segment.path).join('/')}`;
 
-    if (!auth.isAuthenticated()) {
-      return router.createUrlTree(['/login']);
+    const sessionResult = await ensureFreshSession(returnUrl);
+    if (sessionResult !== true) {
+      return sessionResult;
     }
 
     await access.loadMyAccess();
@@ -42,6 +45,6 @@ export function permissionGuard(permission: Permission): CanMatchFn {
       return false;
     }
 
-    return router.createUrlTree(['/forbidden'], { queryParams: { returnUrl: state.url } });
+    return router.createUrlTree(['/forbidden'], { queryParams: { returnUrl } });
   };
 }

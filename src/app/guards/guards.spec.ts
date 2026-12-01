@@ -41,13 +41,47 @@ describe('guards', () => {
   });
 
   it('authGuard пускает только аутентифицированного пользователя', async () => {
-    const denied = TestBed.runInInjectionContext(() => authGuard(route, state));
+    const denied = await TestBed.runInInjectionContext(() => authGuard(route, state));
     expect(urlOf(denied)).toContain('/login');
     expect(urlOf(denied)).toContain('returnUrl');
 
     await TestBed.inject(AUTH_API).login({ email: 'test@amk.local', password: 'secret' });
 
-    expect(TestBed.runInInjectionContext(() => authGuard(route, state))).toBe(true);
+    expect(await TestBed.runInInjectionContext(() => authGuard(route, state))).toBe(true);
+  });
+
+  it('истёкшая сессия обновляется перед навигацией', async () => {
+    const auth = TestBed.inject(AUTH_API);
+    await auth.login({ email: 'test@amk.local', password: 'secret' });
+    vi.spyOn(auth, 'session').mockReturnValue({
+      userId: 'test-user',
+      departmentId: 'it',
+      issuedAt: '2026-01-01T00:00:00.000Z',
+      expiresAt: '2026-01-01T00:15:00.000Z',
+    });
+    const refresh = vi.spyOn(auth, 'refresh');
+
+    expect(await TestBed.runInInjectionContext(() => authGuard(route, state))).toBe(true);
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it('при неудачном refresh гард завершает сессию и возвращает на вход', async () => {
+    const auth = TestBed.inject(AUTH_API);
+    await auth.login({ email: 'test@amk.local', password: 'secret' });
+    vi.spyOn(auth, 'session').mockReturnValue({
+      userId: 'test-user',
+      departmentId: 'it',
+      issuedAt: '2026-01-01T00:00:00.000Z',
+      expiresAt: '2026-01-01T00:15:00.000Z',
+    });
+    vi.spyOn(auth, 'refresh').mockRejectedValue(new Error('Нет cookie'));
+    const logout = vi.spyOn(auth, 'logout');
+
+    const denied = await TestBed.runInInjectionContext(() => authGuard(route, state));
+
+    expect(urlOf(denied)).toContain('/login');
+    expect(urlOf(denied)).toContain('returnUrl');
+    expect(logout).toHaveBeenCalledOnce();
   });
 
   it('permissionGuard без сессии уводит на вход', async () => {

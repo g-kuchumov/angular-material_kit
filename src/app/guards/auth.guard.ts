@@ -1,19 +1,10 @@
-import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn } from '@angular/router';
 
-import { AUTH_API } from '@amk/domain-auth-api';
+import { ensureFreshSession } from './ensure-session';
 
 /**
  * Маршрутизатор не является источником истины: он только прячет навигацию.
- * Авторитетную проверку сессии выполняет backend.
+ * Авторитетную проверку сессии выполняет backend; гард обновляет истёкшую
+ * сессию через AUTH_API.refresh() и уводит на вход, если обновление не удалось.
  */
-export const authGuard: CanActivateFn = (_route, state) => {
-  const auth = inject(AUTH_API);
-  const router = inject(Router);
-
-  if (auth.isAuthenticated()) {
-    return true;
-  }
-
-  return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
-};
+export const authGuard: CanActivateFn = async (_route, state) => ensureFreshSession(state.url);

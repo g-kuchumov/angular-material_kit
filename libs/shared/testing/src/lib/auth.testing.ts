@@ -20,11 +20,12 @@ class TestAuthApi implements AuthApi {
       return Promise.reject(new Error('Введите email и пароль'));
     }
 
+    const now = new Date();
     this.sessionState.set({
       userId: 'test-user',
       departmentId: 'it',
-      issuedAt: '2026-01-01T00:00:00.000Z',
-      expiresAt: '2026-01-01T00:15:00.000Z',
+      issuedAt: now.toISOString(),
+      expiresAt: new Date(now.getTime() + 15 * 60 * 1000).toISOString(),
     });
     return Promise.resolve();
   }
@@ -37,9 +38,13 @@ class TestAuthApi implements AuthApi {
   }
 
   public refresh(): Promise<void> {
-    if (!this.session()) {
+    const current = this.session();
+    if (!current) {
       return Promise.reject(new Error('Нет активной сессии'));
     }
+
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    this.sessionState.set({ ...current, expiresAt });
     return Promise.resolve();
   }
 
