@@ -6,12 +6,6 @@
 :root {
   --toolbar-height: 4rem;
   --breadcrumbs-height: 3rem;
-
-  @include mat.sidenav-overrides(
-    (
-      content-background-color: var(--mat-sys-surface-container),
-    )
-  );
 }
 
 @include mat.core();
@@ -31,7 +25,6 @@ html {
 
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
-  scroll-behavior: smooth;
 
   font-family: 'Arimo', 'Roboto', sans-serif;
   font-optical-sizing: auto;
@@ -204,7 +197,6 @@ html.theme-letter-large body {
 
 body {
   font: var(--mat-sys-body-medium);
-  background: var(--mat-sys-surface-container);
   margin: 0;
 }
 
@@ -245,8 +237,8 @@ svg {
       filled-state-layer-color: var(--mat-sys-surface),
       protected-label-text-color: var(--mat-sys-on-surface),
       protected-state-layer-color: var(--mat-sys-on-surface),
-      tonal-label-text-color: var(--mat-sys-on-surface),
-      tonal-container-color: var(--mat-sys-surface-variant),
+      tonal-label-text-color: var(--mat-sys-on-surface-variant),
+      tonal-container-color: var(--mat-sys-surface-container-high),
       tonal-state-layer-color: var(--mat-sys-on-surface-variant),
       text-label-text-color: var(--mat-sys-on-surface),
       text-state-layer-color: var(--mat-sys-on-surface),
@@ -258,11 +250,11 @@ svg {
 
   @include mat.fab-overrides(
     (
-      container-color: var(--mat-sys-surface-container),
-      foreground-color: var(--mat-sys-on-surface-variant),
+      container-color: var(--mat-sys-surface-container-highest),
+      foreground-color: var(--mat-sys-on-surface),
       state-layer-color: var(--mat-sys-on-surface),
-      small-container-color: var(--mat-sys-surface-container),
-      small-foreground-color: var(--mat-sys-on-surface-variant),
+      small-container-color: var(--mat-sys-surface-container-highest),
+      small-foreground-color: var(--mat-sys-on-surface),
       small-state-layer-color: var(--mat-sys-on-surface),
     )
   );
@@ -315,7 +307,7 @@ mat-icon.default-color {
 .tertiary {
   @include mat.button-overrides(
     (
-      filled-label-text-color: var(--mat-sys-tertiary-container),
+      filled-label-text-color: var(--mat-sys-on-tertiary),
       filled-container-color: var(--mat-sys-tertiary),
       filled-state-layer-color: var(--mat-sys-on-tertiary),
       protected-label-text-color: var(--mat-sys-tertiary),
@@ -333,12 +325,12 @@ mat-icon.default-color {
 
   @include mat.fab-overrides(
     (
-      container-color: var(--mat-sys-tertiary),
-      foreground-color: var(--mat-sys-tertiary-container),
-      state-layer-color: var(--mat-sys-on-tertiary),
-      small-container-color: var(--mat-sys-tertiary),
-      small-foreground-color: var(--mat-sys-tertiary-container),
-      small-state-layer-color: var(--mat-sys-on-tertiary),
+      container-color: var(--mat-sys-tertiary-container),
+      foreground-color: var(--mat-sys-on-tertiary-container),
+      state-layer-color: var(--mat-sys-on-tertiary-container),
+      small-container-color: var(--mat-sys-tertiary-container),
+      small-foreground-color: var(--mat-sys-on-tertiary-container),
+      small-state-layer-color: var(--mat-sys-on-tertiary-container),
     )
   );
 
@@ -390,7 +382,7 @@ mat-icon.tertiary {
 .secondary {
   @include mat.button-overrides(
     (
-      filled-label-text-color: var(--mat-sys-secondary-container),
+      filled-label-text-color: var(--mat-sys-on-secondary),
       filled-container-color: var(--mat-sys-secondary),
       filled-state-layer-color: var(--mat-sys-on-secondary),
       protected-label-text-color: var(--mat-sys-secondary),
@@ -408,12 +400,12 @@ mat-icon.tertiary {
 
   @include mat.fab-overrides(
     (
-      container-color: var(--mat-sys-secondary),
-      foreground-color: var(--mat-sys-secondary-container),
-      state-layer-color: var(--mat-sys-on-secondary),
-      small-container-color: var(--mat-sys-secondary),
-      small-foreground-color: var(--mat-sys-secondary-container),
-      small-state-layer-color: var(--mat-sys-on-secondary),
+      container-color: var(--mat-sys-secondary-container),
+      foreground-color: var(--mat-sys-on-secondary-container),
+      state-layer-color: var(--mat-sys-on-secondary-container),
+      small-container-color: var(--mat-sys-secondary-container),
+      small-foreground-color: var(--mat-sys-on-secondary-container),
+      small-state-layer-color: var(--mat-sys-on-secondary-container),
     )
   );
 
@@ -465,7 +457,7 @@ mat-icon.secondary {
 .error {
   @include mat.button-overrides(
     (
-      filled-label-text-color: var(--mat-sys-error-container),
+      filled-label-text-color: var(--mat-sys-on-error),
       filled-state-layer-color: var(--mat-sys-on-error),
       filled-container-color: var(--mat-sys-error),
       protected-label-text-color: var(--mat-sys-error),
@@ -483,12 +475,12 @@ mat-icon.secondary {
 
   @include mat.fab-overrides(
     (
-      container-color: var(--mat-sys-error),
-      foreground-color: var(--mat-sys-error-container),
-      state-layer-color: var(--mat-sys-on-error),
-      small-container-color: var(--mat-sys-error),
-      small-foreground-color: var(--mat-sys-error-container),
-      small-state-layer-color: var(--mat-sys-on-error),
+      container-color: var(--mat-sys-error-container),
+      foreground-color: var(--mat-sys-on-error-container),
+      state-layer-color: var(--mat-sys-on-error-container),
+      small-container-color: var(--mat-sys-error-container),
+      small-foreground-color: var(--mat-sys-on-error-container),
+      small-state-layer-color: var(--mat-sys-on-error-container),
     )
   );
 
@@ -542,13 +534,57 @@ p {
   &.tertiary {
     color: var(--mat-sys-tertiary);
   }
+
   &.secondary {
     color: var(--mat-sys-secondary);
   }
+
   &.error {
     color: var(--mat-sys-error);
   }
 }
+
+/*******************************************************************************
+ *
+ *  Кастомные стили для таблиц (по умолчанию)
+ *
+ ******************************************************************************/
+
+.table-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--mat-sys-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  border-top-left-radius: var(--mat-sys-corner-medium);
+  border-top-right-radius: var(--mat-sys-corner-medium);
+}
+
+.table-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+
+  mat-form-field {
+    width: 16rem;
+    max-width: 100%;
+  }
+}
+
+.table {
+  background-color: var(--mat-sys-surface);
+}
+
+mat-paginator {
+  background-color: var(--mat-sys-surface);
+  border-bottom-left-radius: var(--mat-sys-corner-medium);
+  border-bottom-right-radius: var(--mat-sys-corner-medium);
+}
+
 
 /*******************************************************************************
  *
@@ -558,22 +594,16 @@ p {
  ******************************************************************************/
 
 .media-viewer {
-  height: calc(100vh - var(--toolbar-height) - var(--breadcrumbs-height) + 0.7rem);
+  max-height: calc(100vh - var(--toolbar-height) - var(--breadcrumbs-height) - .3rem);
   overflow: auto;
-  margin: .3rem 0 0 0 !important;
-  border-top-left-radius: var(--mat-sidenav-container-shape, var(--mat-sys-corner-large));
-  border-top-right-radius: var(--mat-sidenav-container-shape, var(--mat-sys-corner-large));
+  padding: 1rem;
+  margin: .3rem 0 0 0;
+  border: .1rem solid var(--mat-sys-secondary-container);
+  border-radius: var(--mat-sidenav-container-shape, var(--mat-sys-corner-large));
+  //border-top-left-radius: var(--mat-sidenav-container-shape, var(--mat-sys-corner-large));
+  //border-top-right-radius: var(--mat-sidenav-container-shape, var(--mat-sys-corner-large));
   background-color: var(--mat-sys-surface-container-low);
   box-shadow: var(--mat-sys-level1);
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    padding-left: 1rem;
-  }
 }
 
 .height-small {
@@ -605,7 +635,11 @@ p {
   );
 
   .mat-mdc-menu-content {
-    padding: 0 !important;
+    padding: 0 ;
+
+    mat-divider {
+      margin: 0;
+    }
   }
 
   .mat-mdc-menu-item {
@@ -636,13 +670,18 @@ p {
   );
 
   .mat-mdc-menu-content {
-    padding: 0 !important;
+    padding: 0;
+
+    mat-divider {
+      margin: 0;
+    }
   }
 
   .mat-mdc-menu-item {
     min-height: 2.5rem;
   }
 }
+
 
 .shape-none {
   @include mat.list-overrides(

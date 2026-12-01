@@ -2,7 +2,7 @@
   @if (!$first) {
     <mat-icon class="secondary">chevron_right</mat-icon>
   }
-  <button class="height-medium secondary" [class.active]="$last" [routerLink]="crumb.route" matButton="elevated">
+  <button class="height-medium secondary" [class.active]="$last" [routerLink]="crumb.route" matButton="outlined">
     {{ crumb.label }}
   </button>
 }

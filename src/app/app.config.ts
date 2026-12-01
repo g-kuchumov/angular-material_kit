@@ -17,6 +17,7 @@ import { provideBranches } from '@amk/domain-branches-data-access';
 import { provideSidenav } from '@amk/domain-navigation-data-access';
 import { providePortal } from '@amk/domain-portal-data-access';
 import { provideUsers } from '@amk/domain-users-data-access';
+import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { APP_SIDENAV_NODES, provideAccessSidenavVisibility } from './app.navigation';
 import { routes } from './app.routes';
@@ -42,6 +43,12 @@ export const appConfig: ApplicationConfig = {
     {
       provide: MAT_ICON_DEFAULT_OPTIONS,
       useValue: { fontSet: 'material-icons-outlined' },
+    },
+    {
+      provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
+      useValue: {
+        appearance: 'outline',
+      },
     },
     provideAppInitializer(() => {
       inject(OverlayScrollbarService);
