@@ -89,4 +89,14 @@ export class AccessFeedbackService {
       politeness: 'polite',
     });
   }
+
+  /** Сообщение об ошибке API с трассировкой, чтобы пользователь мог передать её в поддержку. */
+  public error(messageKey: string, params: Record<string, unknown> = {}): void {
+    this.snackBar.open(this.transloco.translate(messageKey, params), this.transloco.translate('common.dismiss'), {
+      duration: 8000,
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      politeness: 'assertive',
+    });
+  }
 }

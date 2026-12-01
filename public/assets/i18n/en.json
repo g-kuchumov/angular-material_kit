@@ -8,6 +8,21 @@
     "cancel": "Cancel",
     "dismiss": "Dismiss"
   },
+  "api": {
+    "error": {
+      "UNAUTHENTICATED": "Your session has expired. Please sign in again. Trace: {{traceId}}",
+      "PERMISSION_DENIED": "Insufficient permissions for this action. Trace: {{traceId}}",
+      "DEPARTMENT_SCOPE_DENIED": "This action is outside your department scope. Trace: {{traceId}}",
+      "BRANCH_SCOPE_DENIED": "This action is outside your branch scope. Trace: {{traceId}}",
+      "SOD_CONFLICT": "The role set violates separation of duties. Trace: {{traceId}}",
+      "SELF_APPROVAL": "You cannot approve your own request. Trace: {{traceId}}",
+      "REQUEST_ALREADY_DECIDED": "This request has already been decided. Trace: {{traceId}}",
+      "IMMUTABLE_PERMISSION": "The permission catalog is immutable. Trace: {{traceId}}",
+      "NOT_FOUND": "Record not found. Trace: {{traceId}}",
+      "BRANCH_SCOPE_ALL_REQUIRES_DUAL_CONTROL": "All-branches access requires a second approver. Trace: {{traceId}}",
+      "UNKNOWN": "The request could not be completed. Trace: {{traceId}}"
+    }
+  },
   "accessibility": {
     "title": "Accessibility",
     "openSettings": "Open accessibility settings",

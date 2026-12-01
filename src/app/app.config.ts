@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatPaginatorIntl } from '@angular/material/paginator';
@@ -21,12 +21,14 @@ import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { APP_SIDENAV_NODES, provideAccessSidenavVisibility } from './app.navigation';
 import { routes } from './app.routes';
+import { apiErrorInterceptor } from './http/api-error.interceptor';
+import { ApiErrorReporter } from './http/api-error.reporter';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([apiErrorInterceptor])),
     provideNativeDateAdapter(),
     { provide: MatPaginatorIntl, useClass: CustomPaginatorIntl },
     ...provideLanguageService,
@@ -51,6 +53,7 @@ export const appConfig: ApplicationConfig = {
       },
     },
     provideAppInitializer(() => {
+      inject(ApiErrorReporter);
       inject(OverlayScrollbarService);
       inject(ThemeService);
       inject(ACCESSIBILITY_API);
