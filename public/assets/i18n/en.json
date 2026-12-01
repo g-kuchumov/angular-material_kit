@@ -3,6 +3,11 @@
     "name": "Angular Material Kit",
     "description": "Angular Material component showcase with accessibility support"
   },
+  "common": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "dismiss": "Dismiss"
+  },
   "accessibility": {
     "title": "Accessibility",
     "openSettings": "Open accessibility settings",
@@ -176,6 +181,32 @@
       "actions": "Actions",
       "disable": "Disable",
       "enable": "Enable",
+      "edit": "Edit",
+      "delete": "Delete",
+      "create": "Create",
+      "createTitle": "New user",
+      "editTitle": "Edit user",
+      "save": "Save",
+      "cancel": "Cancel",
+      "nameRequired": "Enter a name",
+      "emailRequired": "Enter an email",
+      "createConfirm": {
+        "title": "Create user?",
+        "message": "The user will appear in the catalog and can be assigned roles."
+      },
+      "deleteConfirm": {
+        "title": "Delete user?",
+        "message": "The user profile and its grants will be removed. This action cannot be undone."
+      },
+      "disableConfirm": {
+        "title": "Disable user?",
+        "message": "The user will lose access until an administrator enables the account again."
+      },
+      "created": "User created",
+      "updated": "User updated",
+      "deleted": "User deleted",
+      "statusUpdated": "User status updated",
+      "failed": "Failed to update user",
       "empty": "No users found"
     }
   },
@@ -184,6 +215,9 @@
       "users:read:self": "Read own profile",
       "users:read:all": "Read user directory",
       "users:manage-status": "Manage user status",
+      "users:create": "Create users",
+      "users:update": "Update users",
+      "users:delete": "Delete users",
       "branches:read": "Read branch catalog",
       "dormitories:read": "Read dormitories",
       "dormitories:update": "Update dormitories",
@@ -252,7 +286,14 @@
       "createTitle": "New role",
       "create": "Create",
       "updateTitle": "Permissions of selected role",
-      "update": "Update"
+      "update": "Update",
+      "deleteConfirm": {
+        "title": "Delete role?",
+        "message": "The deletion will be sent for approval. Once applied, the role will be removed from all users."
+      },
+      "createRequested": "Role creation request sent for approval",
+      "updateRequested": "Role permission update request sent for approval",
+      "deleteRequested": "Role deletion request sent for approval"
     },
     "grants": {
       "title": "Role assignments",
@@ -272,6 +313,12 @@
       "grantedBy": "Granted by",
       "actions": "Actions",
       "revoke": "Revoke",
+      "revokeConfirm": {
+        "title": "Revoke role?",
+        "message": "The revocation will be sent for approval. The user will lose this role's permissions once it is applied."
+      },
+      "assignRequested": "Role assignment request sent for approval",
+      "revokeRequested": "Role revocation request sent for approval",
       "empty": "No assignments"
     },
     "requests": {

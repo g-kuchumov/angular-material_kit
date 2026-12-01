@@ -104,6 +104,7 @@ export class AccessApprovals {
     void this.access.approveRequest(request.id).then(
       () => {
         this.message.set('access.approvals.approved');
+        this.feedback.success('access.approvals.approved');
         void this.access.loadMyAccess();
       },
       () => this.error.set('access.approvals.failed'),
@@ -147,6 +148,7 @@ export class AccessApprovals {
     void this.access.rejectRequest(requestId, reason).then(
       () => {
         this.message.set('access.approvals.rejected');
+        this.feedback.success('access.approvals.rejected');
         this.rejectForm.reset({ requestId: '', reason: '' });
       },
       () => this.error.set('access.approvals.failed'),

@@ -127,12 +127,13 @@ export class AccessGrants {
       (request) => {
         this.pending.set(request.id);
         this.form.reset({ userId: '', roleId: '', scope: this.availableScopes()[0] ?? 'global', reason: '' });
+        this.feedback.success('access.grants.assignRequested');
       },
       () => this.error.set('access.grants.failed'),
     );
   }
 
-  public revoke(grant: RoleAssignment): void {
+  public async revoke(grant: RoleAssignment): Promise<void> {
     if (!this.access.hasPermission('grants:revoke', grant.scope)) {
       this.feedback.mutationDenied();
       return;
@@ -143,11 +144,23 @@ export class AccessGrants {
       return;
     }
 
+    const confirmed = await this.feedback.confirm({
+      titleKey: 'access.grants.revokeConfirm.title',
+      messageKey: 'access.grants.revokeConfirm.message',
+      confirmKey: 'access.grants.revoke',
+    });
+    if (!confirmed) {
+      return;
+    }
+
     this.error.set(null);
-    void this.access.revokeRole(grant.id).then(
-      (request) => this.pending.set(request.id),
-      () => this.error.set('access.grants.failed'),
-    );
+    try {
+      const request = await this.access.revokeRole(grant.id);
+      this.pending.set(request.id);
+      this.feedback.success('access.grants.revokeRequested');
+    } catch {
+      this.error.set('access.grants.failed');
+    }
   }
 
   private inScope(departmentId: DepartmentId, scope: AccessScope): boolean {

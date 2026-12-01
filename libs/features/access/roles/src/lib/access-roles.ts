@@ -86,6 +86,7 @@ export class AccessRoles {
       .then((request) => {
         this.pending.set(request.id);
         this.createForm.reset({ code: '', name: '', permissions: [] });
+        this.feedback.success('access.roles.createRequested');
       });
   }
 
@@ -100,15 +101,29 @@ export class AccessRoles {
       return;
     }
 
-    void this.access.updateRolePermissions(roleId, permissions).then((request) => this.pending.set(request.id));
+    void this.access.updateRolePermissions(roleId, permissions).then((request) => {
+      this.pending.set(request.id);
+      this.feedback.success('access.roles.updateRequested');
+    });
   }
 
-  public deleteRole(roleId: string): void {
+  public async deleteRole(roleId: string): Promise<void> {
     if (!this.canDelete()) {
       this.feedback.mutationDenied();
       return;
     }
 
-    void this.access.deleteRole(roleId).then((request) => this.pending.set(request.id));
+    const confirmed = await this.feedback.confirm({
+      titleKey: 'access.roles.deleteConfirm.title',
+      messageKey: 'access.roles.deleteConfirm.message',
+      confirmKey: 'access.roles.delete',
+    });
+    if (!confirmed) {
+      return;
+    }
+
+    const request = await this.access.deleteRole(roleId);
+    this.pending.set(request.id);
+    this.feedback.success('access.roles.deleteRequested');
   }
 }

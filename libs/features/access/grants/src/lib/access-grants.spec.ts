@@ -77,7 +77,7 @@ describe('AccessGrants', () => {
       grantedBy: 'bootstrap',
       grantedAt: '2026-01-01T00:00:00.000Z',
     };
-    fixture.componentInstance.revoke(ownGrant);
+    await fixture.componentInstance.revoke(ownGrant);
     await fixture.whenStable();
 
     expect(revokeSpy).not.toHaveBeenCalled();
