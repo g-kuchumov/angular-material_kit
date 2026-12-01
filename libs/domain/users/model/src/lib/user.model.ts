@@ -45,3 +45,19 @@ export interface UpdateProfileRequest {
   readonly displayName?: string;
   readonly avatarUrl?: string;
 }
+
+/** Административное создание: пароль и роль задаются отдельным контрактом. */
+export interface CreateUserRequest {
+  readonly email: string;
+  readonly displayName: string;
+  readonly departmentId: DepartmentId;
+  readonly status?: UserStatus;
+}
+
+/** Административное изменение карточки пользователя. */
+export interface UpdateUserRequest {
+  readonly email?: string;
+  readonly displayName?: string;
+  readonly departmentId?: DepartmentId;
+  readonly status?: UserStatus;
+}

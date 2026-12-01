@@ -21,6 +21,8 @@
       "SELF_APPROVAL": "You cannot approve your own request. Trace: {{traceId}}",
       "REQUEST_ALREADY_DECIDED": "This request has already been decided. Trace: {{traceId}}",
       "IMMUTABLE_PERMISSION": "The permission catalog is immutable. Trace: {{traceId}}",
+      "EMAIL_ALREADY_EXISTS": "A user with this email already exists. Trace: {{traceId}}",
+      "SELF_MUTATION_DENIED": "You cannot modify your own account. Trace: {{traceId}}",
       "NOT_FOUND": "Record not found. Trace: {{traceId}}",
       "BRANCH_SCOPE_ALL_REQUIRES_DUAL_CONTROL": "All-branches access requires a second approver. Trace: {{traceId}}",
       "UNKNOWN": "The request could not be completed. Trace: {{traceId}}"
@@ -220,6 +222,12 @@
         "title": "Disable user?",
         "message": "The user will lose access until an administrator enables the account again."
       },
+      "enableConfirm": {
+        "title": "Enable user?",
+        "message": "The user will be able to sign in again."
+      },
+      "selfDelete": "You cannot delete your own account",
+      "selfStatus": "You cannot change the status of your own account",
       "created": "User created",
       "updated": "User updated",
       "deleted": "User deleted",

@@ -1,20 +1,24 @@
 import { ACCESS_API } from '@amk/domain-access-api';
+import { AUTH_API } from '@amk/domain-auth-api';
 import { USERS_API } from '@amk/domain-users-api';
-import { DepartmentId, UserStatus } from '@amk/domain-users-model';
+import { DepartmentId, UserStatus, UserSummary } from '@amk/domain-users-model';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { firstValueFrom } from 'rxjs';
 
 import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
+import { UserFormDialog, UserFormDialogData, UserFormValue } from './user-form-dialog';
 
 const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
 
-/** Каталог пользователей. Управление статусом показывается только при праве. */
+/** Каталог пользователей с административным CRUD по явным правам. */
 @Component({
   selector: 'amk-users-list',
   imports: [
@@ -40,7 +44,13 @@ export class UsersList {
 
   private readonly access = inject(ACCESS_API);
 
+  private readonly auth = inject(AUTH_API);
+
   private readonly feedback = inject(AccessFeedbackService);
+
+  private readonly dialog = inject(MatDialog);
+
+  private readonly transloco = inject(TranslocoService);
 
   public readonly departments = DEPARTMENTS;
 
@@ -52,13 +62,19 @@ export class UsersList {
 
   public readonly canManageStatus = computed(() => this.access.hasPermission('users:manage-status'));
 
+  public readonly canCreate = computed(() => this.access.hasPermission('users:create'));
+
+  public readonly canUpdate = computed(() => this.access.hasPermission('users:update'));
+
+  public readonly canDelete = computed(() => this.access.hasPermission('users:delete'));
+
   public readonly form = new FormGroup({
     search: new FormControl('', { nonNullable: true }),
     departmentId: new FormControl('', { nonNullable: true }),
   });
 
   constructor() {
-    void this.access.loadMyAccess();
+    void this.access.loadMyAccess().catch(() => this.loadError.set('common.loadFailed'));
     this.search();
   }
 
@@ -70,12 +86,115 @@ export class UsersList {
       .catch(() => this.loadError.set('common.loadFailed'));
   }
 
-  public toggleStatus(id: string, status: UserStatus): void {
+  public async createUser(): Promise<void> {
+    if (!this.canCreate()) {
+      this.feedback.mutationDenied();
+      return;
+    }
+
+    const value = await this.openForm(this.transloco.translate('users.list.createTitle'), null);
+    if (!value) {
+      return;
+    }
+
+    try {
+      await this.users.createUser(value);
+      this.feedback.success('users.list.created');
+      this.search();
+    } catch {
+      this.feedback.error('users.list.failed');
+    }
+  }
+
+  public async editUser(user: UserSummary): Promise<void> {
+    if (!this.canUpdate()) {
+      this.feedback.mutationDenied();
+      return;
+    }
+
+    const value = await this.openForm(this.transloco.translate('users.list.editTitle'), user);
+    if (!value) {
+      return;
+    }
+
+    try {
+      await this.users.updateUser(user.id, value);
+      this.feedback.success('users.list.updated');
+      this.search();
+    } catch {
+      this.feedback.error('users.list.failed');
+    }
+  }
+
+  public async deleteUser(user: UserSummary): Promise<void> {
+    if (!this.canDelete()) {
+      this.feedback.mutationDenied();
+      return;
+    }
+
+    if (user.id === this.auth.session()?.userId) {
+      this.feedback.error('users.list.selfDelete');
+      return;
+    }
+
+    const confirmed = await this.feedback.confirm({
+      titleKey: 'users.list.deleteConfirm.title',
+      messageKey: 'users.list.deleteConfirm.message',
+      confirmKey: 'users.list.delete',
+    });
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await this.users.deleteUser(user.id);
+      this.feedback.success('users.list.deleted');
+      this.search();
+    } catch {
+      this.feedback.error('users.list.failed');
+    }
+  }
+
+  public async toggleStatus(id: string, status: UserStatus): Promise<void> {
     if (!this.canManageStatus()) {
       this.feedback.mutationDenied();
       return;
     }
 
-    void this.users.setStatus(id, status === 'active' ? 'disabled' : 'active');
+    if (id === this.auth.session()?.userId) {
+      this.feedback.error('users.list.selfStatus');
+      return;
+    }
+
+    const next: UserStatus = status === 'active' ? 'disabled' : 'active';
+    const confirmed = await this.feedback.confirm({
+      titleKey: next === 'disabled' ? 'users.list.disableConfirm.title' : 'users.list.enableConfirm.title',
+      messageKey: next === 'disabled' ? 'users.list.disableConfirm.message' : 'users.list.enableConfirm.message',
+      confirmKey: next === 'disabled' ? 'users.list.disable' : 'users.list.enable',
+      destructive: next === 'disabled',
+    });
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await this.users.setStatus(id, next);
+      this.feedback.success('users.list.statusUpdated');
+      this.search();
+    } catch {
+      this.feedback.error('users.list.failed');
+    }
+  }
+
+  private openForm(title: string, user: UserSummary | null): Promise<UserFormValue | undefined> {
+    const data: UserFormDialogData = { title: title, user: user, departments: DEPARTMENTS };
+    const dialogRef = this.dialog.open(UserFormDialog, {
+      data,
+      ariaLabel: title,
+      autoFocus: 'dialog',
+      restoreFocus: true,
+      width: 'min(28rem, 90vw)',
+    });
+    return firstValueFrom(dialogRef.afterClosed());
   }
 }

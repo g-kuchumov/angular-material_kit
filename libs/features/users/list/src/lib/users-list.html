@@ -5,6 +5,12 @@
     </mat-card-header>
 
     <mat-card-content>
+      @if (canCreate()) {
+        <button class="users-create" (click)="createUser()" matButton="filled" type="button">
+          {{ t('users.list.create') }}
+        </button>
+      }
+
       <form class="users-filters" [formGroup]="form" (ngSubmit)="search()">
         <mat-form-field appearance="outline">
           <mat-label id="users-search-label">{{ t('users.list.search') }}</mat-label>
@@ -55,10 +61,16 @@
                 <td>{{ t('users.profile.departments.' + item.departmentId) }}</td>
                 <td>{{ t('users.profile.statuses.' + item.status) }}</td>
                 <td>
+                  @if (canUpdate()) {
+                    <button (click)="editUser(item)" matButton type="button">{{ t('users.list.edit') }}</button>
+                  }
                   @if (canManageStatus()) {
                     <button (click)="toggleStatus(item.id, item.status)" matButton type="button">
                       {{ t(item.status === 'active' ? 'users.list.disable' : 'users.list.enable') }}
                     </button>
+                  }
+                  @if (canDelete()) {
+                    <button (click)="deleteUser(item)" matButton type="button">{{ t('users.list.delete') }}</button>
                   }
                 </td>
               </tr>

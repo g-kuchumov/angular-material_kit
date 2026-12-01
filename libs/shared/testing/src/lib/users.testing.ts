@@ -2,7 +2,9 @@ import { computed, Provider, signal } from '@angular/core';
 
 import { USERS_API, UsersApi } from '@amk/domain-users-api';
 import {
+  CreateUserRequest,
   UpdateProfileRequest,
+  UpdateUserRequest,
   UserDetail,
   UserId,
   UserSearchQuery,
@@ -48,6 +50,8 @@ function toSummary(user: UserDetail): UserSummary {
 /** Тестовый дублёр пользовательского домена: данные без HttpClient. */
 class TestUsersApi implements UsersApi {
   private readonly detailState = signal<readonly UserDetail[]>(TEST_USERS);
+
+  private nextUserId = TEST_USERS.length + 1;
 
   private readonly currentUserState = signal<UserSummary | null>(null);
 
@@ -102,6 +106,46 @@ class TestUsersApi implements UsersApi {
 
   public setStatus(id: UserId, status: UserStatus): Promise<void> {
     this.detailState.update((users) => users.map((user) => (user.id === id ? { ...user, status } : user)));
+    return Promise.resolve();
+  }
+
+  public createUser(input: CreateUserRequest): Promise<UserDetail> {
+    const now = new Date().toISOString();
+    const id = `test-user-${String(this.nextUserId)}`;
+    this.nextUserId += 1;
+    const user: UserDetail = {
+      id,
+      email: input.email,
+      displayName: input.displayName,
+      departmentId: input.departmentId,
+      status: input.status ?? 'pending',
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.detailState.update((users) => [...users, user]);
+    return Promise.resolve(user);
+  }
+
+  public updateUser(id: UserId, patch: UpdateUserRequest): Promise<UserDetail> {
+    const existing = this.detailState().find((user) => user.id === id);
+    if (!existing) {
+      return Promise.reject(new Error(`Пользователь ${id} не найден`));
+    }
+
+    const updated: UserDetail = {
+      ...existing,
+      ...(patch.email ? { email: patch.email } : {}),
+      ...(patch.displayName ? { displayName: patch.displayName } : {}),
+      ...(patch.departmentId ? { departmentId: patch.departmentId } : {}),
+      ...(patch.status ? { status: patch.status } : {}),
+      updatedAt: new Date().toISOString(),
+    };
+    this.detailState.update((users) => users.map((user) => (user.id === id ? updated : user)));
+    return Promise.resolve(updated);
+  }
+
+  public deleteUser(id: UserId): Promise<void> {
+    this.detailState.update((users) => users.filter((user) => user.id !== id));
     return Promise.resolve();
   }
 }

@@ -28,6 +28,21 @@ const TEST_ROLES: readonly Role[] = [
     sensitive: false,
   },
   {
+    id: 'r-user-admin',
+    code: 'USER_ADMIN',
+    name: 'Администратор пользователей',
+    permissions: [
+      'users:read:self',
+      'users:read:all',
+      'users:manage-status',
+      'users:create',
+      'users:update',
+      'users:delete',
+    ],
+    system: true,
+    sensitive: true,
+  },
+  {
     id: 'r-access-admin',
     code: 'ACCESS_ADMIN',
     name: 'Администратор доступа',

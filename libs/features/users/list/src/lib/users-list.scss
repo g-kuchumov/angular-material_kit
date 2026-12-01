@@ -1,6 +1,10 @@
 .users-card {
   margin: 1rem auto;
 
+  .users-create {
+    margin-bottom: 1rem;
+  }
+
   .users-filters {
     display: flex;
     flex-wrap: wrap;

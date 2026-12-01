@@ -1,7 +1,9 @@
 import { InjectionToken, Signal } from '@angular/core';
 
 import {
+  CreateUserRequest,
   UpdateProfileRequest,
+  UpdateUserRequest,
   UserDetail,
   UserId,
   UserSearchQuery,
@@ -12,7 +14,7 @@ import {
 /**
  * Контракт пользовательского домена.
  *
- * Домен отвечает только за данные о пользователе: профиль, каталог и статус.
+ * Домен отвечает за карточки пользователей: профиль, каталог, статус и CRUD.
  * Роли, права и аудит живут в отдельном `ACCESS_API`, аутентификация — в `AUTH_API`.
  */
 export interface UsersApi {
@@ -25,6 +27,9 @@ export interface UsersApi {
   getById(id: UserId): Promise<UserDetail>;
   updateProfile(patch: UpdateProfileRequest): Promise<void>;
   setStatus(id: UserId, status: UserStatus): Promise<void>;
+  createUser(input: CreateUserRequest): Promise<UserDetail>;
+  updateUser(id: UserId, patch: UpdateUserRequest): Promise<UserDetail>;
+  deleteUser(id: UserId): Promise<void>;
 }
 
 /** Токен, через который фичи получают пользовательские данные, не зная реализацию. */
