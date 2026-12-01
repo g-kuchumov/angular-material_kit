@@ -9,7 +9,7 @@ import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslocoDirective } from '@ngneat/transloco';
 
-import { AccessFeedbackService } from '@amk/shared-ui-feedback';
+import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
 
 /**
  * Управление ролями. Каталог прав неизменяем, а каждое изменение роли
@@ -30,6 +30,7 @@ import { AccessFeedbackService } from '@amk/shared-ui-feedback';
     MatOption,
     MatButton,
     TranslocoDirective,
+    ListState,
   ],
   templateUrl: './access-roles.html',
   styleUrl: './access-roles.scss',
@@ -42,6 +43,10 @@ export class AccessRoles {
   public readonly catalog = PERMISSION_CATALOG;
 
   public readonly roles = this.access.roles;
+
+  public readonly loading = this.access.loading;
+
+  public readonly loadError = signal<string | null>(null);
 
   public readonly pending = signal<string | null>(null);
 
@@ -63,7 +68,12 @@ export class AccessRoles {
   });
 
   constructor() {
-    void this.access.loadRoles();
+    this.load();
+  }
+
+  public load(): void {
+    this.loadError.set(null);
+    void this.access.loadRoles().catch(() => this.loadError.set('common.loadFailed'));
   }
 
   public selectRole(role: Role): void {

@@ -6,7 +6,10 @@
   "common": {
     "confirm": "Confirm",
     "cancel": "Cancel",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "loadFailed": "Could not load data. Please try again."
   },
   "api": {
     "error": {

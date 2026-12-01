@@ -12,7 +12,15 @@
       }
 
       <h2>{{ t('access.roles.catalog') }}</h2>
-      @if (roles().length) {
+      <amk-list-state
+        [empty]="!roles().length"
+        [errorKey]="loadError()"
+        [loading]="loading()"
+        (retry)="load()"
+        emptyKey="access.roles.empty"
+      />
+
+      @if (!loading() && !loadError() && roles().length) {
         <table class="roles-table">
           <thead>
             <tr>
@@ -44,8 +52,6 @@
             }
           </tbody>
         </table>
-      } @else {
-        <p>{{ t('access.roles.empty') }}</p>
       }
 
       <div class="roles-forms">

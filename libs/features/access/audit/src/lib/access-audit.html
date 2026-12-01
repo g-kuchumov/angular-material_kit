@@ -12,7 +12,15 @@
         <input [formControl]="filter" aria-labelledby="audit-filter-label" matInput type="search" />
       </mat-form-field>
 
-      @if (filteredEvents().length) {
+      <amk-list-state
+        [empty]="!filteredEvents().length"
+        [errorKey]="loadError()"
+        [loading]="loading()"
+        (retry)="load()"
+        emptyKey="access.audit.empty"
+      />
+
+      @if (!loading() && !loadError() && filteredEvents().length) {
         <table class="audit-table">
           <thead>
             <tr>
@@ -35,8 +43,6 @@
             }
           </tbody>
         </table>
-      } @else {
-        <p>{{ t('access.audit.empty') }}</p>
       }
     </mat-card-content>
   </mat-card>

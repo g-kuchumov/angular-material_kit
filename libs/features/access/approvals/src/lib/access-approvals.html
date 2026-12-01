@@ -15,7 +15,15 @@
       }
 
       <h2>{{ t('access.approvals.pendingTitle') }}</h2>
-      @if (pendingRequests().length) {
+      <amk-list-state
+        [empty]="!pendingRequests().length"
+        [errorKey]="loadError()"
+        [loading]="loading()"
+        (retry)="load()"
+        emptyKey="access.approvals.empty"
+      />
+
+      @if (!loading() && !loadError() && pendingRequests().length) {
         <table class="approvals-table">
           <thead>
             <tr>
@@ -67,8 +75,6 @@
             }
           </tbody>
         </table>
-      } @else {
-        <p>{{ t('access.approvals.empty') }}</p>
       }
 
       @if (rejectForm.controls.requestId.value) {

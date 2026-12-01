@@ -12,7 +12,7 @@ import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslocoDirective } from '@ngneat/transloco';
 
-import { AccessFeedbackService } from '@amk/shared-ui-feedback';
+import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
 
 const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
 
@@ -36,6 +36,7 @@ const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
     MatOption,
     MatButton,
     TranslocoDirective,
+    ListState,
   ],
   templateUrl: './access-grants.html',
   styleUrl: './access-grants.scss',
@@ -56,6 +57,10 @@ export class AccessGrants {
   public readonly roles = this.access.roles;
 
   public readonly grants = this.access.grants;
+
+  public readonly loading = this.access.loading;
+
+  public readonly loadError = signal<string | null>(null);
 
   public readonly pending = signal<string | null>(null);
 
@@ -84,12 +89,19 @@ export class AccessGrants {
   });
 
   constructor() {
-    void this.users.search();
-    void this.access.loadRoles();
-    void this.access.loadGrants(this.departmentScope());
-    void this.access.loadMyAccess().then(() => {
-      this.form.controls.scope.setValue(this.availableScopes()[0] ?? 'global');
-    });
+    this.load();
+  }
+
+  public load(): void {
+    this.loadError.set(null);
+    void Promise.all([
+      this.users.search(),
+      this.access.loadRoles(),
+      this.access.loadGrants(this.departmentScope()),
+      this.access.loadMyAccess(),
+    ])
+      .then(() => this.form.controls.scope.setValue(this.availableScopes()[0] ?? 'global'))
+      .catch(() => this.loadError.set('common.loadFailed'));
   }
 
   public scopeKey(scope: AccessScope): string {

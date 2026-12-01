@@ -28,7 +28,15 @@
         <button matButton="outlined" type="submit">{{ t('users.list.searchButton') }}</button>
       </form>
 
-      @if (usersList().length) {
+      <amk-list-state
+        [empty]="!usersList().length"
+        [errorKey]="loadError()"
+        [loading]="loading()"
+        (retry)="search()"
+        emptyKey="users.list.empty"
+      />
+
+      @if (!loading() && !loadError() && usersList().length) {
         <table class="users-table">
           <thead>
             <tr>
@@ -57,8 +65,6 @@
             }
           </tbody>
         </table>
-      } @else {
-        <p>{{ t('users.list.empty') }}</p>
       }
     </mat-card-content>
   </mat-card>

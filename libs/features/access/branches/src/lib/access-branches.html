@@ -11,7 +11,15 @@
         <p class="branches-all">{{ t('access.branches.allGranted') }}</p>
       }
 
-      @if (rows().length) {
+      <amk-list-state
+        [empty]="!rows().length"
+        [errorKey]="loadError()"
+        [loading]="loading()"
+        (retry)="load()"
+        emptyKey="access.branches.empty"
+      />
+
+      @if (!loading() && !loadError() && rows().length) {
         <table class="branches-table">
           <thead>
             <tr>
@@ -30,8 +38,6 @@
             }
           </tbody>
         </table>
-      } @else {
-        <p>{{ t('access.branches.empty') }}</p>
       }
 
       <h3 class="branches-check-title">{{ t('access.branches.checkTitle') }}</h3>

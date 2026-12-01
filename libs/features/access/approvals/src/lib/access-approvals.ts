@@ -11,7 +11,7 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { TranslocoDirective } from '@ngneat/transloco';
 
-import { AccessFeedbackService } from '@amk/shared-ui-feedback';
+import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
 
 /**
  * Заявки на чувствительные изменения доступа. Подписать может только другой
@@ -30,6 +30,7 @@ import { AccessFeedbackService } from '@amk/shared-ui-feedback';
     MatInput,
     MatButton,
     TranslocoDirective,
+    ListState,
   ],
   templateUrl: './access-approvals.html',
   styleUrl: './access-approvals.scss',
@@ -47,6 +48,10 @@ export class AccessApprovals {
 
   public readonly usersList = this.users.users;
 
+  public readonly loading = this.access.loading;
+
+  public readonly loadError = signal<string | null>(null);
+
   public readonly pendingRequests = computed(() => this.requests().filter((request) => request.status === 'PENDING'));
 
   public readonly canApprove = computed(() => this.access.hasPermission('access:approve'));
@@ -61,9 +66,14 @@ export class AccessApprovals {
   });
 
   constructor() {
-    void this.users.search();
-    void this.access.loadRequests();
-    void this.access.loadMyAccess();
+    this.load();
+  }
+
+  public load(): void {
+    this.loadError.set(null);
+    void Promise.all([this.users.search(), this.access.loadRequests(), this.access.loadMyAccess()]).catch(() =>
+      this.loadError.set('common.loadFailed'),
+    );
   }
 
   public canDecide(request: AccessRequest): boolean {

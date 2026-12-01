@@ -12,6 +12,7 @@ import { Permission } from '@amk/domain-access-model';
 import { AUTH_API } from '@amk/domain-auth-api';
 import { BRANCH_API } from '@amk/domain-branches-api';
 import { Branch, BranchId } from '@amk/domain-branches-model';
+import { ListState } from '@amk/shared-ui-feedback';
 
 export type AccessLevel = 'none' | 'read' | 'write';
 
@@ -45,6 +46,7 @@ type ActionKey = 'read' | 'update';
     MatSelect,
     MatOption,
     TranslocoDirective,
+    ListState,
   ],
   templateUrl: './access-branches.html',
   styleUrl: './access-branches.scss',
@@ -57,6 +59,10 @@ export class AccessBranches {
   private readonly auth = inject(AUTH_API);
 
   public readonly branches = this.branchesApi.branches;
+
+  public readonly loading = this.branchesApi.loading;
+
+  public readonly loadError = signal<string | null>(null);
 
   public readonly snapshot = this.access.snapshot;
 
@@ -106,8 +112,14 @@ export class AccessBranches {
   });
 
   constructor() {
-    void this.branchesApi.loadBranches();
-    void this.access.loadMyAccess();
+    this.load();
+  }
+
+  public load(): void {
+    this.loadError.set(null);
+    void Promise.all([this.branchesApi.loadBranches(), this.access.loadMyAccess()]).catch(() =>
+      this.loadError.set('common.loadFailed'),
+    );
   }
 
   public levelKey(level: AccessLevel): string {

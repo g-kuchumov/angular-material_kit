@@ -1,7 +1,7 @@
 import { ACCESS_API } from '@amk/domain-access-api';
 import { USERS_API } from '@amk/domain-users-api';
 import { DepartmentId, UserStatus } from '@amk/domain-users-model';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
@@ -10,7 +10,7 @@ import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslocoDirective } from '@ngneat/transloco';
 
-import { AccessFeedbackService } from '@amk/shared-ui-feedback';
+import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
 
 const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
 
@@ -30,6 +30,7 @@ const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
     MatOption,
     MatButton,
     TranslocoDirective,
+    ListState,
   ],
   templateUrl: './users-list.html',
   styleUrl: './users-list.scss',
@@ -45,6 +46,10 @@ export class UsersList {
 
   public readonly usersList = this.users.users;
 
+  public readonly loading = this.users.loading;
+
+  public readonly loadError = signal<string | null>(null);
+
   public readonly canManageStatus = computed(() => this.access.hasPermission('users:manage-status'));
 
   public readonly form = new FormGroup({
@@ -59,7 +64,10 @@ export class UsersList {
 
   public search(): void {
     const { search, departmentId } = this.form.getRawValue();
-    void this.users.search({ search: search || undefined, departmentId: departmentId || undefined });
+    this.loadError.set(null);
+    void this.users
+      .search({ search: search || undefined, departmentId: departmentId || undefined })
+      .catch(() => this.loadError.set('common.loadFailed'));
   }
 
   public toggleStatus(id: string, status: UserStatus): void {
