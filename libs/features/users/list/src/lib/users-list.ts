@@ -18,7 +18,7 @@ import { UserFormDialog, UserFormDialogData, UserFormValue } from './user-form-d
 
 const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
 
-/** Каталог пользователей с административным CRUD по явным правам. */
+/** Список пользователей с административным CRUD по явным правам. */
 @Component({
   selector: 'amk-users-list',
   imports: [

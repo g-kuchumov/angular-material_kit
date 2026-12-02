@@ -14,7 +14,7 @@ function context(id: string, route = `${id}-page`): SidenavContext {
   };
 }
 
-const ROOT_NODES = [createSidenavNode({ id: 'root', label: 'Root' })];
+const ROOT_NODES = [createSidenavNode({ id: 'root', label: 'Root', route: 'root' })];
 
 describe('SidenavService', () => {
   let service: SidenavService;
@@ -128,11 +128,13 @@ describe('SidenavService видимость узлов', () => {
   const denied = createSidenavNode({
     id: 'denied',
     label: 'Denied',
+    route: 'denied',
     visibility: { permission: 'roles:read' },
   });
   const allowed = createSidenavNode({
     id: 'allowed',
     label: 'Allowed',
+    route: 'allowed',
     visibility: { permission: 'audit:read' },
   });
   const demo = createSidenavNode({
@@ -141,6 +143,7 @@ describe('SidenavService видимость узлов', () => {
     visibility: { permission: 'audit:read', alwaysVisible: true },
   });
   const group = createSidenavNode({ id: 'group', label: 'Group', children: [denied, allowed] });
+  const emptyGroup = createSidenavNode({ id: 'empty-group', label: 'Empty group', children: [denied] });
 
   let service: SidenavService;
 
@@ -148,7 +151,7 @@ describe('SidenavService видимость узлов', () => {
     TestBed.configureTestingModule({
       providers: [
         ...provideTestTransloco(),
-        ...provideSidenav([group, demo]),
+        ...provideSidenav([group, emptyGroup, demo]),
         {
           provide: SIDENAV_VISIBILITY_CHECKER,
           useValue: { canSee: (node: typeof denied) => node.visibility?.permission === 'audit:read' },
@@ -164,6 +167,11 @@ describe('SidenavService видимость узлов', () => {
 
     expect(menu.map((node) => node.id)).toEqual(['group', 'demo']);
     expect(groupNode?.children.map((node) => node.id)).toEqual(['allowed']);
+  });
+
+  it('скрывает группу без доступных детей, но оставляет демонстрационную группу', () => {
+    expect(service.menu().map((node) => node.id)).not.toContain('empty-group');
+    expect(service.menu().map((node) => node.id)).toContain('demo');
   });
 
   it('исключает скрытые узлы из плоского меню', () => {

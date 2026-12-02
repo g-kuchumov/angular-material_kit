@@ -9,90 +9,142 @@ import {
   SidenavVisibilityChecker,
 } from '@amk/domain-navigation-api';
 
+const ALWAYS = { alwaysVisible: true } as const;
+
+const LABEL_KEYS = new Map<string, string>([
+  ['Test routes', 'sidenav.items.testRoutes'],
+  ['My profile', 'sidenav.items.myProfile'],
+  ['Access', 'sidenav.items.access'],
+  ['Users', 'sidenav.items.userCatalog'],
+  ['Roles', 'sidenav.items.roles'],
+  ['Grants', 'sidenav.items.grants'],
+  ['Approvals', 'sidenav.items.approvals'],
+  ['Audit', 'sidenav.items.audit'],
+  ['Branch scopes', 'sidenav.items.branchScopes'],
+]);
+
+/** Название узла берётся из i18n; обычный label остаётся запасным. */
+function menuNode(partial: Parameters<typeof createSidenavNode>[0]): SidenavNode {
+  const labelKey = LABEL_KEYS.get(partial.label);
+  return createSidenavNode(labelKey ? { ...partial, labelKey } : partial);
+}
+
 /**
  * Конкретное меню приложения — часть композиции, а не реализации навигации.
- *
- * Раздел Access — демонстрационный: он показывает все пункты, чтобы можно было
- * проверить отказ в доступе. Остальные узлы с `visibility.permission` скрываются
- * до рендера, если право отсутствует.
  */
 export const APP_SIDENAV_NODES: readonly SidenavNode[] = [
   createSidenavNode({
+    id: 'test-routes',
+    label: 'Test routes',
+    icon: 'bug_report',
+    visibility: ALWAYS,
+    children: [
+      createSidenavNode({
+        id: 'test-profile',
+        label: 'My profile',
+        icon: 'person',
+        route: 'test/users/me',
+        visibility: ALWAYS,
+      }),
+      createSidenavNode({
+        id: 'test-access',
+        label: 'Access',
+        icon: 'shield',
+        visibility: ALWAYS,
+        children: [
+          createSidenavNode({
+            id: 'test-user-catalog',
+            label: 'Users',
+            icon: 'group',
+            route: 'test/users',
+            visibility: ALWAYS,
+          }),
+          createSidenavNode({
+            id: 'test-roles',
+            label: 'Roles',
+            icon: 'badge',
+            route: 'test/access/roles',
+            visibility: ALWAYS,
+          }),
+          createSidenavNode({
+            id: 'test-grants',
+            label: 'Grants',
+            icon: 'key',
+            route: 'test/access/grants',
+            visibility: ALWAYS,
+          }),
+          createSidenavNode({
+            id: 'test-approvals',
+            label: 'Approvals',
+            icon: 'fact_check',
+            route: 'test/access/approvals',
+            visibility: ALWAYS,
+          }),
+          createSidenavNode({
+            id: 'test-audit',
+            label: 'Audit',
+            icon: 'history',
+            route: 'test/access/audit',
+            visibility: ALWAYS,
+          }),
+          createSidenavNode({
+            id: 'test-branch-access',
+            label: 'Branch scopes',
+            icon: 'account_tree',
+            route: 'test/access/branches',
+            visibility: ALWAYS,
+          }),
+        ],
+      }),
+    ],
+  }),
+  menuNode({
     id: 'access',
     label: 'Access',
     icon: 'shield',
-    visibility: { alwaysVisible: true },
     children: [
-      createSidenavNode({
-        id: 'profile',
-        label: 'My profile',
-        icon: 'person',
-        route: 'users/me',
-        visibility: { permission: 'users:read:self', alwaysVisible: true },
-      }),
-      createSidenavNode({
-        id: 'users',
+      menuNode({
+        id: 'user-catalog',
         label: 'Users',
         icon: 'group',
         route: 'users',
-        visibility: { permission: 'users:read:all', alwaysVisible: true },
+        visibility: { permission: 'users:read:all' },
       }),
-      createSidenavNode({
-        id: 'branches',
-        label: 'Branches',
-        icon: 'account_tree',
-        route: 'access/branches',
-        visibility: { permission: 'branches:read', alwaysVisible: true },
-      }),
-      createSidenavNode({
+      menuNode({
         id: 'roles',
         label: 'Roles',
         icon: 'badge',
         route: 'access/roles',
-        visibility: { permission: 'roles:read', alwaysVisible: true },
+        visibility: { permission: 'roles:read' },
       }),
-      createSidenavNode({
+      menuNode({
         id: 'grants',
         label: 'Grants',
         icon: 'key',
         route: 'access/grants',
-        visibility: { permission: 'grants:read', alwaysVisible: true },
+        visibility: { permission: 'grants:read' },
       }),
-      createSidenavNode({
+      menuNode({
         id: 'approvals',
         label: 'Approvals',
         icon: 'fact_check',
         route: 'access/approvals',
-        visibility: { permission: 'access:approve', alwaysVisible: true },
+        visibility: { permission: 'access:approve' },
       }),
-      createSidenavNode({
+      menuNode({
         id: 'audit',
         label: 'Audit',
         icon: 'history',
         route: 'access/audit',
-        visibility: { permission: 'audit:read', alwaysVisible: true },
+        visibility: { permission: 'audit:read' },
       }),
-    ],
-  }),
-  createSidenavNode({
-    id: 'components',
-    label: 'Components',
-    icon: 'widgets',
-    route: 'media',
-    children: [
-      createSidenavNode({ id: 'button', label: 'Button', icon: 'smart_button', route: 'button' }),
-      createSidenavNode({ id: 'button-toggle', label: 'Button Toggle', icon: 'toggle', route: 'button-toggle' }),
-      createSidenavNode({ id: 'card', label: 'Card', icon: 'credit_card', route: 'card' }),
-      createSidenavNode({ id: 'checkbox', label: 'Checkbox', icon: 'check_box', route: 'checkbox' }),
-    ],
-  }),
-  createSidenavNode({
-    id: 'other',
-    label: 'Other',
-    icon: 'category',
-    children: [
-      createSidenavNode({ id: 'settings', label: 'Settings', icon: 'settings', route: 'settings' }),
-      createSidenavNode({ id: 'info', label: 'About', icon: 'info', route: 'about' }),
+      menuNode({
+        id: 'branch-access',
+        label: 'Branch scopes',
+        icon: 'account_tree',
+        route: 'access/branches',
+        visibility: { permission: 'branches:read' },
+      }),
     ],
   }),
 ];

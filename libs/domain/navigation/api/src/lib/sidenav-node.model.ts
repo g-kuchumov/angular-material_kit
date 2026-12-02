@@ -3,6 +3,7 @@ import { SidenavVisibility } from './sidenav-visibility';
 export interface SidenavNode {
   id: string;
   label: string;
+  labelKey?: string;
   icon?: string;
   route?: string;
   visibility?: SidenavVisibility;
@@ -50,6 +51,7 @@ export function createSidenavNode(
   return {
     id: partial.id ?? crypto.randomUUID(),
     label: partial.label,
+    labelKey: partial.labelKey,
     icon: partial.icon,
     route: partial.route,
     visibility: partial.visibility,

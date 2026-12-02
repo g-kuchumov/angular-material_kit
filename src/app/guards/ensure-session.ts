@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, UrlTree } from '@angular/router';
 
+import { ACCESS_API } from '@amk/domain-access-api';
 import { AUTH_API } from '@amk/domain-auth-api';
 import { isSessionExpired } from '@amk/domain-auth-model';
 
@@ -10,6 +11,7 @@ import { isSessionExpired } from '@amk/domain-auth-model';
  */
 export async function ensureFreshSession(returnUrl: string): Promise<boolean | UrlTree> {
   const auth = inject(AUTH_API);
+  const access = inject(ACCESS_API);
   const router = inject(Router);
   const session = auth.session();
 
@@ -23,6 +25,7 @@ export async function ensureFreshSession(returnUrl: string): Promise<boolean | U
 
   try {
     await auth.refresh();
+    await access.loadMyAccess();
     return true;
   } catch {
     await auth.logout();

@@ -99,11 +99,21 @@
     "expand": "Развернуть",
     "collapse": "Свернуть",
     "items": {
+      "testRoutes": "Тестовые маршруты",
+      "access": "Доступ",
+      "myProfile": "Мой профиль",
+      "userCatalog": "Пользователи",
+      "roles": "Роли",
+      "grants": "Назначения ролей",
+      "approvals": "Заявки на согласование",
+      "audit": "Журнал аудита",
+      "branchScopes": "Доступ к филиалам",
       "components": "Компоненты",
       "button": "Кнопка",
       "buttonToggle": "Переключатели кнопок",
       "card": "Карточка",
       "checkbox": "Флажки",
+      "componentsOverview": "Обзор компонентов",
       "other": "Прочее",
       "settings": "Настройки",
       "about": "О проекте"
@@ -195,7 +205,7 @@
       "loading": "Загрузка профиля…"
     },
     "list": {
-      "title": "Каталог пользователей",
+      "title": "Пользователи",
       "search": "Поиск по имени или email",
       "department": "Подразделение",
       "allDepartments": "Все подразделения",

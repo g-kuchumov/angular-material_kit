@@ -9,6 +9,7 @@ import { CustomPaginatorIntl } from '@amk/core-paginator';
 import { provideThemeService, ThemeService } from '@amk/core-theme';
 import { provideAppTransloco } from '@amk/core-transloco';
 import { OverlayScrollbarService } from '@amk/core-ui';
+import { ACCESS_API } from '@amk/domain-access-api';
 import { provideAccess } from '@amk/domain-access-data-access';
 import { ACCESSIBILITY_API } from '@amk/domain-accessibility-api';
 import { provideAccessibility } from '@amk/domain-accessibility-data-access';
@@ -58,6 +59,8 @@ export const appConfig: ApplicationConfig = {
       inject(ThemeService);
       inject(ACCESSIBILITY_API);
       inject(LanguageService).init();
+      // При cookie-сессии права нужны до первого рендера меню.
+      void inject(ACCESS_API).loadMyAccess();
     }),
   ],
 };

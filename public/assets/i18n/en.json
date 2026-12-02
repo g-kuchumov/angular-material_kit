@@ -99,11 +99,21 @@
     "expand": "Expand",
     "collapse": "Collapse",
     "items": {
+      "testRoutes": "Test routes",
+      "access": "Access",
+      "myProfile": "My profile",
+      "userCatalog": "Users",
+      "roles": "Roles",
+      "grants": "Role assignments",
+      "approvals": "Approvals",
+      "audit": "Audit log",
+      "branchScopes": "Branch access",
       "components": "Components",
       "button": "Button",
       "buttonToggle": "Button toggles",
       "card": "Card",
       "checkbox": "Checkboxes",
+      "componentsOverview": "Components overview",
       "other": "Other",
       "settings": "Settings",
       "about": "About"
@@ -190,7 +200,7 @@
       "loading": "Loading profile…"
     },
     "list": {
-      "title": "User directory",
+      "title": "Users",
       "search": "Search by name or email",
       "department": "Department",
       "allDepartments": "All departments",

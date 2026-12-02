@@ -2,6 +2,28 @@ import { EnvironmentProviders, Provider } from '@angular/core';
 import { Translation, TranslocoLoader, provideTransloco } from '@ngneat/transloco';
 
 const TEST_TRANSLATIONS: Translation = {
+  sidenav: {
+    items: {
+      testRoutes: 'Тестовые маршруты',
+      access: 'Доступ',
+      myProfile: 'Мой профиль',
+      userCatalog: 'Пользователи',
+      roles: 'Роли',
+      grants: 'Назначения ролей',
+      approvals: 'Заявки на согласование',
+      audit: 'Журнал аудита',
+      branchScopes: 'Доступ к филиалам',
+      components: 'Компоненты',
+      button: 'Кнопка',
+      buttonToggle: 'Переключатели кнопок',
+      card: 'Карточка',
+      checkbox: 'Флажки',
+      componentsOverview: 'Обзор компонентов',
+      other: 'Прочее',
+      settings: 'Настройки',
+      about: 'О проекте',
+    },
+  },
   accessibility: {
     speech: {
       expanded: 'развёрнуто',

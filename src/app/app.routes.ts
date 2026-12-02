@@ -61,24 +61,44 @@ export const routes: Routes = [
         loadComponent: () => import('@amk/features-access-audit').then((m) => m.AccessAudit),
       },
       {
-        path: 'button-toggle',
-        loadComponent: () => import('./features/ui-kit-demo/button-toggle/button-toggle').then((m) => m.ButtonToggle),
-      },
-      {
-        path: 'button',
-        loadComponent: () => import('./features/ui-kit-demo/button/button').then((m) => m.Button),
-      },
-      {
-        path: 'card',
-        loadComponent: () => import('./features/ui-kit-demo/card/card').then((m) => m.Card),
-      },
-      {
-        path: 'checkbox',
-        loadComponent: () => import('./features/ui-kit-demo/checkbox/checkbox').then((m) => m.Checkbox),
-      },
-      {
-        path: 'settings',
-        loadComponent: () => import('@amk/features-settings').then((m) => m.Settings),
+        /**
+         * Тестовые копии всех контентных страниц без гардов, кроме входа и ошибок.
+         * Меню «Test routes» ведёт сюда независимо от прав. Вложенность в ''
+         * означает, что страницы открываются внутри контентного router-outlet
+         * оболочки Sidenav, а не вместо неё.
+         */
+        path: 'test',
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'users' },
+          {
+            path: 'users/me',
+            loadComponent: () => import('@amk/features-users-profile').then((m) => m.UserProfile),
+          },
+          {
+            path: 'users',
+            loadComponent: () => import('@amk/features-users-list').then((m) => m.UsersList),
+          },
+          {
+            path: 'access/branches',
+            loadComponent: () => import('@amk/features-access-branches').then((m) => m.AccessBranches),
+          },
+          {
+            path: 'access/roles',
+            loadComponent: () => import('@amk/features-access-roles').then((m) => m.AccessRoles),
+          },
+          {
+            path: 'access/grants',
+            loadComponent: () => import('@amk/features-access-grants').then((m) => m.AccessGrants),
+          },
+          {
+            path: 'access/approvals',
+            loadComponent: () => import('@amk/features-access-approvals').then((m) => m.AccessApprovals),
+          },
+          {
+            path: 'access/audit',
+            loadComponent: () => import('@amk/features-access-audit').then((m) => m.AccessAudit),
+          },
+        ],
       },
     ],
   },

@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, signal, WritableSignal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 import {
   createSidenavNode,
@@ -21,6 +22,11 @@ const OPERATION_DELAY_MS = 500;
 @Injectable()
 export class SidenavService implements SidenavApi {
   private transloco = inject(TranslocoService);
+
+  /** Зависимость computed-меню от активного языка: при смене переведём названия заново. */
+  private readonly language = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
 
   private readonly initialNodes = inject(SIDENAV_INITIAL_NODES);
 
@@ -101,7 +107,11 @@ export class SidenavService implements SidenavApi {
   }
 
   /** Меню текущего контекста; без контекста показывается корневое меню приложения. */
-  public readonly menu = computed(() => this.visibleNodes(this.contextStack().at(-1)?.items ?? this.nodes()));
+  public readonly menu = computed(() => {
+    this.language();
+    const context = this.contextStack().at(-1);
+    return context ? this.visibleNodes(context.items) : this.visibleNodes(this.nodes(), true);
+  });
 
   /** Заголовок текущего контекста; пустой на главной странице. */
   public readonly contextTitle = computed(() => this.contextStack().at(-1)?.title ?? '');
@@ -171,16 +181,37 @@ export class SidenavService implements SidenavApi {
     }, OPERATION_DELAY_MS);
   }
 
-  public readonly flatMenu = computed(() => flattenSidenavNodes(this.visibleNodes(this.nodes())));
+  public readonly flatMenu = computed(() => {
+    this.language();
+    return flattenSidenavNodes(this.visibleNodes(this.nodes(), true));
+  });
 
   /**
    * Неразрешённые разделы скрываются до рендера: проверка остаётся UX-слоем,
    * сервер всё равно обязан отклонять запросы к недоступным ресурсам.
+   *
+   * Для корневого меню групповой узел без маршрута скрывается, если не осталось
+   * ни одного доступного ребёнка. В контекстном меню такой узел может быть
+   * единственным пунктом, поэтому там группировка не применяется.
    */
-  private visibleNodes(nodes: readonly SidenavNode[]): SidenavNode[] {
+  private visibleNodes(nodes: readonly SidenavNode[], hideEmptyGroups = false): SidenavNode[] {
     return nodes
       .filter((node) => this.canSee(node))
-      .map((node) => ({ ...node, children: this.visibleNodes(node.children) }));
+      .map((node) => ({
+        ...node,
+        label: this.labelOf(node),
+        children: this.visibleNodes(node.children, hideEmptyGroups),
+      }))
+      .filter((node) => {
+        if (!hideEmptyGroups) {
+          return true;
+        }
+        return Boolean(node.route) || node.children.length > 0 || node.visibility?.alwaysVisible === true;
+      });
+  }
+
+  private labelOf(node: SidenavNode): string {
+    return node.labelKey ? this.transloco.translate(node.labelKey) : node.label;
   }
 
   private canSee(node: SidenavNode): boolean {

@@ -1,3 +1,4 @@
+import { ACCESS_API } from '@amk/domain-access-api';
 import { AUTH_API } from '@amk/domain-auth-api';
 import { Footer } from '@amk/shared-ui-footer';
 import { Logo } from '@amk/shared-ui-logo';
@@ -36,6 +37,8 @@ import { TranslocoDirective } from '@ngneat/transloco';
 export class Login {
   private readonly auth = inject(AUTH_API);
 
+  private readonly access = inject(ACCESS_API);
+
   private readonly router = inject(Router);
 
   public readonly error = signal<string | null>(null);
@@ -46,19 +49,19 @@ export class Login {
     rememberMe: new FormControl(false, { nonNullable: true }),
   });
 
-  public onSubmit(): void {
+  public async onSubmit(): Promise<void> {
     if (this.form.invalid) {
       return;
     }
 
     const { email, password } = this.form.getRawValue();
-    void this.auth.login({ email: email, password: password }).then(
-      () => {
-        void this.router.navigate(['/users/me']);
-      },
-      () => {
-        this.error.set('auth.login.failed');
-      },
-    );
+    try {
+      await this.auth.login({ email: email, password: password });
+      // Меню строится по snapshot прав: без этой загрузки разделы не появятся.
+      await this.access.loadMyAccess();
+      await this.router.navigate(['/users/me']);
+    } catch {
+      this.error.set('auth.login.failed');
+    }
   }
 }
