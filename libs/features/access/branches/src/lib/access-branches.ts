@@ -1,10 +1,14 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { MatCheckbox, MatCheckboxChange } from '@angular/material/checkbox';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatPaginator } from '@angular/material/paginator';
 import { MatOption, MatSelect } from '@angular/material/select';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTooltip } from '@angular/material/tooltip';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 import { ACCESS_API } from '@amk/domain-access-api';
@@ -36,15 +40,16 @@ type ActionKey = 'read' | 'update';
   selector: 'amk-access-branches',
   imports: [
     ReactiveFormsModule,
-    MatCard,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardContent,
     MatCheckbox,
     MatFormField,
     MatLabel,
+    MatInput,
     MatSelect,
     MatOption,
+    MatPaginator,
+    MatSortModule,
+    MatTableModule,
+    MatTooltip,
     TranslocoDirective,
     ListState,
   ],
@@ -63,6 +68,16 @@ export class AccessBranches {
   public readonly loading = this.branchesApi.loading;
 
   public readonly loadError = signal<string | null>(null);
+
+  public readonly filter = new FormControl('', { nonNullable: true });
+
+  public readonly displayedColumns = ['branch', 'students', 'dormitories'];
+
+  public readonly dataSource = new MatTableDataSource<BranchAccessRow>([]);
+
+  private readonly paginator = viewChild(MatPaginator);
+
+  private readonly sort = viewChild(MatSort);
 
   public readonly snapshot = this.access.snapshot;
 
@@ -112,6 +127,28 @@ export class AccessBranches {
   });
 
   constructor() {
+    this.dataSource.filterPredicate = ({ branch }, query) =>
+      [branch.name, branch.code, branch.city ?? ''].some((value) => value.toLocaleLowerCase().includes(query));
+    this.dataSource.sortingDataAccessor = (row, column) =>
+      column === 'branch'
+        ? `${row.branch.name} ${row.branch.code} ${row.branch.city ?? ''}`
+        : row[column as 'students' | 'dormitories'];
+
+    effect(() => {
+      this.dataSource.data = [...this.rows()];
+    });
+
+    effect(() => {
+      const paginator = this.paginator();
+      const sort = this.sort();
+      if (paginator) {
+        this.dataSource.paginator = paginator;
+      }
+      if (sort) {
+        this.dataSource.sort = sort;
+      }
+    });
+
     this.load();
   }
 
@@ -120,6 +157,10 @@ export class AccessBranches {
     void Promise.all([this.branchesApi.loadBranches(), this.access.loadMyAccess()]).catch(() =>
       this.loadError.set('common.loadFailed'),
     );
+  }
+
+  public onFilter(): void {
+    this.dataSource.filter = this.filter.value.trim().toLocaleLowerCase();
   }
 
   public levelKey(level: AccessLevel): string {

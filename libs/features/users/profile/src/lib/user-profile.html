@@ -1,45 +1,41 @@
 <ng-container *transloco="let t">
-  <mat-card class="profile-card">
-    <mat-card-header>
-      <mat-card-title>{{ t('users.profile.title') }}</mat-card-title>
-    </mat-card-header>
+  <div class="media-viewer">
+    <h2>{{ t('users.profile.title') }}</h2>
 
-    <mat-card-content>
-      @if (user(); as current) {
-        <dl class="profile-summary">
-          <dt>{{ t('users.profile.email') }}</dt>
-          <dd>{{ current.email }}</dd>
-          <dt>{{ t('users.profile.department') }}</dt>
-          <dd>{{ t('users.profile.departments.' + current.departmentId) }}</dd>
-          <dt>{{ t('users.profile.status') }}</dt>
-          <dd>{{ t('users.profile.statuses.' + current.status) }}</dd>
-        </dl>
+    @if (user(); as current) {
+      <dl class="profile-summary">
+        <dt>{{ t('users.profile.email') }}</dt>
+        <dd>{{ current.email }}</dd>
+        <dt>{{ t('users.profile.department') }}</dt>
+        <dd>{{ t('users.profile.departments.' + current.departmentId) }}</dd>
+        <dt>{{ t('users.profile.status') }}</dt>
+        <dd>{{ t('users.profile.statuses.' + current.status) }}</dd>
+      </dl>
 
-        <form class="profile-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-          <mat-form-field appearance="outline">
-            <mat-label id="display-name-label">{{ t('users.profile.displayName') }}</mat-label>
-            <input aria-labelledby="display-name-label" formControlName="displayName" matInput required type="text" />
-            @if (form.controls.displayName.hasError('required')) {
-              <mat-error>{{ t('users.profile.displayNameRequired') }}</mat-error>
-            }
-          </mat-form-field>
+      <form class="profile-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('users.profile.displayName') }}</mat-label>
+          <input formControlName="displayName" matInput required type="text" />
+          @if (form.controls.displayName.hasError('required')) {
+            <mat-error>{{ t('users.profile.displayNameRequired') }}</mat-error>
+          }
+        </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label id="avatar-url-label">{{ t('users.profile.avatarUrl') }}</mat-label>
-            <input aria-labelledby="avatar-url-label" formControlName="avatarUrl" matInput type="url" />
-          </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('users.profile.avatarUrl') }}</mat-label>
+          <input formControlName="avatarUrl" matInput type="url" />
+        </mat-form-field>
 
-          <button class="profile-save" matButton="outlined" type="submit">
-            {{ t('users.profile.save') }}
-          </button>
-        </form>
+        <button class="profile-save" matButton type="submit">
+          {{ t('common.actions.save') }}
+        </button>
+      </form>
 
-        @if (saved()) {
-          <p class="profile-saved" role="status">{{ t('users.profile.saved') }}</p>
-        }
-      } @else {
-        <p>{{ t('users.profile.loading') }}</p>
+      @if (saved()) {
+        <p class="tertiary" role="status">{{ t('users.profile.saved') }}</p>
       }
-    </mat-card-content>
-  </mat-card>
+    } @else {
+      <p class="table-note">{{ t('users.profile.loading') }}</p>
+    }
+  </div>
 </ng-container>

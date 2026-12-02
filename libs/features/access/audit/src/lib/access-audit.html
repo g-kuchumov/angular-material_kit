@@ -1,49 +1,76 @@
 <ng-container *transloco="let t">
-  <mat-card class="audit-card">
-    <mat-card-header>
-      <mat-card-title>{{ t('access.audit.title') }}</mat-card-title>
-    </mat-card-header>
+  <div class="media-viewer">
+    <h2>{{ t('access.audit.title') }}</h2>
+    <p class="table-note">{{ t('access.audit.note') }}</p>
 
-    <mat-card-content>
-      <p class="audit-note">{{ t('access.audit.note') }}</p>
+    <div class="table-toolbar">
+      <form class="table-filters" (ngSubmit)="onFilter()">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.audit.filter') }}</mat-label>
+          <input [formControl]="filter" matInput type="search" />
+        </mat-form-field>
 
-      <mat-form-field appearance="outline">
-        <mat-label id="audit-filter-label">{{ t('access.audit.filter') }}</mat-label>
-        <input [formControl]="filter" aria-labelledby="audit-filter-label" matInput type="search" />
-      </mat-form-field>
+        <button
+          [attr.aria-label]="t('common.actions.search')"
+          [matTooltip]="t('common.actions.search')"
+          matButton
+          type="submit"
+        >
+          {{ t('common.actions.search') }}
+        </button>
+      </form>
+    </div>
 
-      <amk-list-state
-        [empty]="!filteredEvents().length"
-        [errorKey]="loadError()"
-        [loading]="loading()"
-        (retry)="load()"
-        emptyKey="access.audit.empty"
-      />
+    <amk-list-state [empty]="false" [errorKey]="loadError()" [loading]="loading()" (retry)="load()" />
 
-      @if (!loading() && !loadError() && filteredEvents().length) {
-        <table class="audit-table">
-          <thead>
-            <tr>
-              <th>{{ t('access.audit.time') }}</th>
-              <th>{{ t('access.audit.actor') }}</th>
-              <th>{{ t('access.audit.action') }}</th>
-              <th>{{ t('access.audit.target') }}</th>
-              <th>{{ t('access.audit.trace') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (event of filteredEvents(); track event.id) {
-              <tr>
-                <td>{{ event.occurredAt }}</td>
-                <td>{{ actorName(event.actorId) }}</td>
-                <td>{{ event.action }}</td>
-                <td>{{ event.targetType }} / {{ event.targetId }}</td>
-                <td>{{ event.traceId }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-    </mat-card-content>
-  </mat-card>
+    <table class="table" [dataSource]="dataSource" mat-table matSort>
+      <ng-container matColumnDef="occurredAt">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.audit.time') }}
+        </th>
+        <td *matCellDef="let event" mat-cell>{{ event.occurredAt }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actorId">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.audit.actor') }}
+        </th>
+        <td *matCellDef="let event" mat-cell>{{ actorName(event.actorId) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="action">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.audit.action') }}
+        </th>
+        <td *matCellDef="let event" mat-cell>{{ event.action }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="target">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.audit.target') }}
+        </th>
+        <td *matCellDef="let event" mat-cell>{{ event.targetType }} / {{ event.targetId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="traceId">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.audit.trace') }}
+        </th>
+        <td *matCellDef="let event" mat-cell>{{ event.traceId }}</td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+      <tr *matRowDef="let event; columns: displayedColumns" mat-row></tr>
+
+      <tr *matNoDataRow>
+        <td class="mat-cell table-empty" [attr.colspan]="displayedColumns.length">
+          @if (!loading() && !loadError()) {
+            {{ t('access.audit.empty') }}
+          }
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator [attr.aria-label]="t('access.audit.title')" [pageSize]="25" [pageSizeOptions]="[25, 50, 100]" />
+  </div>
 </ng-container>

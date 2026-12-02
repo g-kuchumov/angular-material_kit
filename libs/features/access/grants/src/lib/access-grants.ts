@@ -3,13 +3,17 @@ import { AccessScope, departmentScope, RoleAssignment } from '@amk/domain-access
 import { AUTH_API } from '@amk/domain-auth-api';
 import { USERS_API } from '@amk/domain-users-api';
 import { DepartmentId } from '@amk/domain-users-model';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
+import { MatPaginator } from '@angular/material/paginator';
 import { MatOption, MatSelect } from '@angular/material/select';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTooltip } from '@angular/material/tooltip';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
@@ -25,16 +29,18 @@ const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
   selector: 'amk-access-grants',
   imports: [
     ReactiveFormsModule,
-    MatCard,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardContent,
     MatFormField,
     MatLabel,
     MatInput,
     MatSelect,
     MatOption,
     MatButton,
+    MatIconButton,
+    MatIcon,
+    MatPaginator,
+    MatSortModule,
+    MatTableModule,
+    MatTooltip,
     TranslocoDirective,
     ListState,
   ],
@@ -58,6 +64,16 @@ export class AccessGrants {
 
   public readonly grants = this.access.grants;
 
+  public readonly filter = new FormControl('', { nonNullable: true });
+
+  public readonly displayedColumns = ['userId', 'roleId', 'scope', 'grantedBy', 'actions'];
+
+  public readonly dataSource = new MatTableDataSource<RoleAssignment>([]);
+
+  private readonly paginator = viewChild(MatPaginator);
+
+  private readonly sort = viewChild(MatSort);
+
   public readonly loading = this.access.loading;
 
   public readonly loadError = signal<string | null>(null);
@@ -72,6 +88,12 @@ export class AccessGrants {
   });
 
   public readonly canAssignGlobal = computed(() => this.access.hasPermission('grants:assign', 'global'));
+
+  public readonly canAssign = computed(() =>
+    this.availableScopes().some((scope) => this.access.hasPermission('grants:assign', scope)),
+  );
+
+  public readonly assignFormOpen = signal(false);
 
   public readonly availableScopes = computed<readonly AccessScope[]>(() =>
     this.canAssignGlobal() ? ['global', ...DEPARTMENTS.map((id) => departmentScope(id))] : [this.departmentScope()],
@@ -89,6 +111,40 @@ export class AccessGrants {
   });
 
   constructor() {
+    this.dataSource.filterPredicate = (grant, query) => {
+      const searchable = `${this.userName(grant.userId)} ${this.roleName(grant.roleId)} ${grant.scope}`;
+      return searchable.toLocaleLowerCase().includes(query);
+    };
+    this.dataSource.sortingDataAccessor = (grant, column) => {
+      switch (column) {
+        case 'userId':
+          return this.userName(grant.userId);
+        case 'roleId':
+          return this.roleName(grant.roleId);
+        case 'grantedBy':
+          return this.userName(grant.grantedBy);
+        default:
+          return grant.scope;
+      }
+    };
+
+    effect(() => {
+      this.usersList();
+      this.roles();
+      this.dataSource.data = [...this.grants()];
+    });
+
+    effect(() => {
+      const paginator = this.paginator();
+      const sort = this.sort();
+      if (paginator) {
+        this.dataSource.paginator = paginator;
+      }
+      if (sort) {
+        this.dataSource.sort = sort;
+      }
+    });
+
     this.load();
   }
 
@@ -102,6 +158,14 @@ export class AccessGrants {
     ])
       .then(() => this.form.controls.scope.setValue(this.availableScopes()[0] ?? 'global'))
       .catch(() => this.loadError.set('common.loadFailed'));
+  }
+
+  public toggleAssignForm(): void {
+    this.assignFormOpen.update((open) => !open);
+  }
+
+  public onFilter(): void {
+    this.dataSource.filter = this.filter.value.trim().toLocaleLowerCase();
   }
 
   public scopeKey(scope: AccessScope): string {
@@ -139,6 +203,7 @@ export class AccessGrants {
       (request) => {
         this.pending.set(request.id);
         this.form.reset({ userId: '', roleId: '', scope: this.availableScopes()[0] ?? 'global', reason: '' });
+        this.assignFormOpen.set(false);
         this.feedback.success('access.grants.assignRequested');
       },
       () => this.error.set('access.grants.failed'),

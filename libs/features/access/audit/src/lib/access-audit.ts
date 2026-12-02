@@ -1,12 +1,14 @@
 import { ACCESS_API } from '@amk/domain-access-api';
 import { USERS_API } from '@amk/domain-users-api';
 import { UserId } from '@amk/domain-users-model';
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, effect, inject, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTooltip } from '@angular/material/tooltip';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 import { ListState } from '@amk/shared-ui-feedback';
@@ -16,13 +18,13 @@ import { ListState } from '@amk/shared-ui-feedback';
   selector: 'amk-access-audit',
   imports: [
     ReactiveFormsModule,
-    MatCard,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardContent,
     MatFormField,
     MatLabel,
     MatInput,
+    MatPaginator,
+    MatSortModule,
+    MatTableModule,
+    MatTooltip,
     TranslocoDirective,
     ListState,
   ],
@@ -38,26 +40,59 @@ export class AccessAudit {
 
   public readonly usersList = this.users.users;
 
+  public readonly displayedColumns = ['occurredAt', 'actorId', 'action', 'target', 'traceId'];
+
+  public readonly dataSource = new MatTableDataSource([...this.access.audit()]);
+
+  private readonly paginator = viewChild(MatPaginator);
+
+  private readonly sort = viewChild(MatSort);
+
   public readonly loading = this.access.loading;
 
   public readonly loadError = signal<string | null>(null);
 
   public readonly filter = new FormControl('', { nonNullable: true });
 
-  private readonly query = toSignal(this.filter.valueChanges, { initialValue: '' });
-
-  public readonly filteredEvents = computed(() => {
-    const query = this.query().trim().toLowerCase();
-    return this.events().filter(
-      (event) =>
-        !query ||
-        event.action.toLowerCase().includes(query) ||
-        event.targetId.toLowerCase().includes(query) ||
-        event.traceId.toLowerCase().includes(query),
-    );
-  });
-
   constructor() {
+    this.dataSource.filterPredicate = (event, query) =>
+      [event.action, event.targetId, event.traceId, event.targetType, this.actorName(event.actorId)]
+        .join(' ')
+        .toLocaleLowerCase()
+        .includes(query);
+    this.dataSource.sortingDataAccessor = (event, column) => {
+      switch (column) {
+        case 'actorId':
+          return this.actorName(event.actorId);
+        case 'target':
+          return `${event.targetType} ${event.targetId}`;
+        case 'occurredAt':
+          return event.occurredAt;
+        case 'action':
+          return event.action;
+        case 'traceId':
+          return event.traceId;
+        default:
+          return event.id;
+      }
+    };
+
+    effect(() => {
+      this.usersList();
+      this.dataSource.data = [...this.events()];
+    });
+
+    effect(() => {
+      const paginator = this.paginator();
+      const sort = this.sort();
+      if (paginator) {
+        this.dataSource.paginator = paginator;
+      }
+      if (sort) {
+        this.dataSource.sort = sort;
+      }
+    });
+
     this.load();
   }
 
@@ -66,6 +101,10 @@ export class AccessAudit {
     void Promise.all([this.users.search(), this.access.loadAudit()]).catch(() =>
       this.loadError.set('common.loadFailed'),
     );
+  }
+
+  public onFilter(): void {
+    this.dataSource.filter = this.filter.value.trim().toLocaleLowerCase();
   }
 
   public actorName(actorId: UserId): string {

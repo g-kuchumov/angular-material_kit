@@ -69,6 +69,25 @@ describe('AccessRoles', () => {
     expect(createSpy).not.toHaveBeenCalled();
   });
 
+  it('фильтрует и подключает paginator/sort Material для таблицы ролей', async () => {
+    const fixture = TestBed.createComponent(AccessRoles);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    TestBed.tick();
+
+    fixture.componentInstance.filter.setValue('admin');
+    fixture.componentInstance.onFilter();
+    expect(fixture.componentInstance.dataSource.filteredData.length).toBeGreaterThan(0);
+    expect(
+      fixture.componentInstance.dataSource.filteredData.every((role) =>
+        [role.name, role.code].some((value) => value.toLowerCase().includes('admin')),
+      ),
+    ).toBe(true);
+
+    expect(fixture.componentInstance.dataSource.paginator).toBeDefined();
+    expect(fixture.componentInstance.dataSource.sort).toBeDefined();
+  });
+
   it('без права показывает snackbar вместо тихого отказа', async () => {
     const access = TestBed.inject(ACCESS_API);
     vi.spyOn(access, 'hasPermission').mockReturnValue(false);

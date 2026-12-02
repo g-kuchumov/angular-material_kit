@@ -1,42 +1,26 @@
-.branches-card {
-  margin: 1rem;
+.table-note {
+  margin: 0 0 1rem;
+  max-width: 70ch;
+  opacity: 0.8;
 }
 
-.branches-note,
-.branches-all,
-.branches-verdict {
-  margin: 0.75rem 0;
+.table-section-title {
+  margin: 1.5rem 0 0.75rem;
 }
 
-.branches-all {
-  font-weight: 500;
-}
-
-.branches-table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 0.6rem 0.75rem;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
-    text-align: left;
-  }
-
-  th {
-    font-weight: 600;
-  }
-}
-
-.branches-check-title {
-  margin-top: 1.5rem;
-}
-
-.branches-check {
+.table-form {
+  align-items: flex-start;
+  background-color: var(--mat-sys-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+
+  mat-form-field {
+    flex: 1 1 14rem;
+    max-width: 100%;
+  }
 }
 
 .branches-branch-checks {
@@ -47,14 +31,14 @@
 }
 
 .branches-verdict {
-  width: 100%;
   font-weight: 600;
+  width: 100%;
 
   &.allowed {
-    color: #2e7d32;
+    color: var(--mat-sys-tertiary);
   }
 
   &.denied {
-    color: #c62828;
+    color: var(--mat-sys-error);
   }
 }

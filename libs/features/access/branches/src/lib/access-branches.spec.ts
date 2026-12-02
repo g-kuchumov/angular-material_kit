@@ -32,7 +32,9 @@ describe('AccessBranches', () => {
     await grantAuditor('all');
 
     const fixture = TestBed.createComponent(AccessBranches);
+    fixture.detectChanges();
     await fixture.whenStable();
+    TestBed.tick();
 
     expect(fixture.componentInstance.branches().length).toBe(5);
     expect(fixture.componentInstance.allBranchesGranted()).toBe(true);
@@ -64,5 +66,15 @@ describe('AccessBranches', () => {
 
     fixture.componentInstance.actionControl.setValue('update');
     expect(fixture.componentInstance.verdict()).toBe(false);
+  });
+
+  it('подключает пагинацию и сортировку Material к матрице', async () => {
+    await grantAuditor('all');
+
+    const fixture = TestBed.createComponent(AccessBranches);
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.dataSource.paginator).toBeDefined();
+    expect(fixture.componentInstance.dataSource.sort).toBeDefined();
   });
 });

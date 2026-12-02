@@ -1,12 +1,16 @@
 import { ACCESS_API } from '@amk/domain-access-api';
-import { PERMISSION_CATALOG, Permission, Role } from '@amk/domain-access-model';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Permission, PERMISSION_CATALOG, Role } from '@amk/domain-access-model';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
+import { MatPaginator } from '@angular/material/paginator';
 import { MatOption, MatSelect } from '@angular/material/select';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTooltip } from '@angular/material/tooltip';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
@@ -19,16 +23,18 @@ import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
   selector: 'amk-access-roles',
   imports: [
     ReactiveFormsModule,
-    MatCard,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardContent,
     MatFormField,
     MatLabel,
     MatInput,
     MatSelect,
     MatOption,
     MatButton,
+    MatIconButton,
+    MatIcon,
+    MatPaginator,
+    MatSortModule,
+    MatTableModule,
+    MatTooltip,
     TranslocoDirective,
     ListState,
   ],
@@ -44,11 +50,25 @@ export class AccessRoles {
 
   public readonly roles = this.access.roles;
 
+  public readonly filter = new FormControl('', { nonNullable: true });
+
+  public readonly displayedColumns = ['code', 'name', 'permissions', 'actions'];
+
+  public readonly dataSource = new MatTableDataSource<Role>([]);
+
+  private readonly paginator = viewChild(MatPaginator);
+
+  private readonly sort = viewChild(MatSort);
+
   public readonly loading = this.access.loading;
 
   public readonly loadError = signal<string | null>(null);
 
   public readonly pending = signal<string | null>(null);
+
+  public readonly createFormOpen = signal(false);
+
+  public readonly editFormOpen = signal(false);
 
   public readonly canCreate = computed(() => this.access.hasPermission('roles:create'));
 
@@ -68,6 +88,26 @@ export class AccessRoles {
   });
 
   constructor() {
+    this.dataSource.filterPredicate = (role, query) => {
+      const searchable = `${role.name} ${role.code} ${role.permissions.join(' ')}`.toLocaleLowerCase();
+      return searchable.includes(query);
+    };
+
+    effect(() => {
+      this.dataSource.data = [...this.roles()];
+    });
+
+    effect(() => {
+      const paginator = this.paginator();
+      const sort = this.sort();
+      if (paginator) {
+        this.dataSource.paginator = paginator;
+      }
+      if (sort) {
+        this.dataSource.sort = sort;
+      }
+    });
+
     this.load();
   }
 
@@ -78,6 +118,22 @@ export class AccessRoles {
 
   public selectRole(role: Role): void {
     this.editForm.setValue({ roleId: role.id, permissions: [...role.permissions] });
+    this.createFormOpen.set(false);
+    this.editFormOpen.set(true);
+  }
+
+  public openCreateForm(): void {
+    this.editFormOpen.set(false);
+    this.createFormOpen.update((open) => !open);
+  }
+
+  public closeForms(): void {
+    this.createFormOpen.set(false);
+    this.editFormOpen.set(false);
+  }
+
+  public onFilter(): void {
+    this.dataSource.filter = this.filter.value.trim().toLocaleLowerCase();
   }
 
   public createRole(): void {
@@ -96,6 +152,7 @@ export class AccessRoles {
       .then((request) => {
         this.pending.set(request.id);
         this.createForm.reset({ code: '', name: '', permissions: [] });
+        this.createFormOpen.set(false);
         this.feedback.success('access.roles.createRequested');
       });
   }
@@ -113,6 +170,7 @@ export class AccessRoles {
 
     void this.access.updateRolePermissions(roleId, permissions).then((request) => {
       this.pending.set(request.id);
+      this.editFormOpen.set(false);
       this.feedback.success('access.roles.updateRequested');
     });
   }

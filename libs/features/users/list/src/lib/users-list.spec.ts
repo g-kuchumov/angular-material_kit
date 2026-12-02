@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatPaginator } from '@angular/material/paginator';
+import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 
 import { ACCESS_API } from '@amk/domain-access-api';
@@ -41,6 +43,17 @@ describe('UsersList', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.usersList().map((user) => user.departmentId)).toEqual(['hr']);
+  });
+
+  it('подключает пагинацию и сортировку Material к таблице', async () => {
+    const fixture = TestBed.createComponent(UsersList);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    TestBed.tick();
+
+    expect(fixture.debugElement.query(By.directive(MatPaginator))).toBeTruthy();
+    expect(fixture.componentInstance.dataSource.paginator).toBeDefined();
+    expect(fixture.componentInstance.dataSource.sort).toBeDefined();
   });
 
   it('создаёт пользователя через форму', async () => {

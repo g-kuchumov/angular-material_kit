@@ -68,4 +68,16 @@ describe('AccessApprovals', () => {
     expect(approveSpy).toHaveBeenCalledWith('req-test');
     expect(fixture.componentInstance.message()).toBe('access.approvals.approved');
   });
+
+  it('подключает две таблицы заявок к отдельным paginator и sort', async () => {
+    const fixture = TestBed.createComponent(AccessApprovals);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    TestBed.tick();
+
+    expect(fixture.componentInstance.pendingDataSource.paginator).toBeDefined();
+    expect(fixture.componentInstance.pendingDataSource.sort).toBeDefined();
+    expect(fixture.componentInstance.historyDataSource.paginator).toBeDefined();
+    expect(fixture.componentInstance.historyDataSource.sort).toBeDefined();
+  });
 });

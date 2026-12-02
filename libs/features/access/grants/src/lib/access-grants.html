@@ -1,92 +1,151 @@
 <ng-container *transloco="let t">
-  <mat-card class="grants-card">
-    <mat-card-header>
-      <mat-card-title>{{ t('access.grants.title') }}</mat-card-title>
-    </mat-card-header>
+  <div class="media-viewer">
+    <h2>{{ t('access.grants.title') }}</h2>
+    <p class="table-note">{{ t('access.grants.note') }}</p>
 
-    <mat-card-content>
-      <p class="grants-note">{{ t('access.grants.note') }}</p>
+    @if (error(); as errorKey) {
+      <p class="error" role="alert">{{ t(errorKey) }}</p>
+    }
 
-      @if (error(); as errorKey) {
-        <p class="grants-error" role="alert">{{ t(errorKey) }}</p>
+    @if (pending(); as requestId) {
+      <p class="tertiary" role="status">{{ t('access.grants.pending') }} {{ requestId }}</p>
+    }
+
+    <div class="table-toolbar">
+      <form class="table-filters" (ngSubmit)="onFilter()">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.grants.filter') }}</mat-label>
+          <input [formControl]="filter" matInput type="search" />
+        </mat-form-field>
+
+        <button
+          [attr.aria-label]="t('common.actions.search')"
+          [matTooltip]="t('common.actions.search')"
+          matButton
+          type="submit"
+        >
+          {{ t('common.actions.search') }}
+        </button>
+      </form>
+
+      @if (canAssign()) {
+        <button
+          class="tertiary"
+          [attr.aria-label]="t('access.grants.assign')"
+          [matTooltip]="t('access.grants.assign')"
+          (click)="toggleAssignForm()"
+          matButton
+          matTooltipPosition="above"
+          type="button"
+        >
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          <span>{{ t('common.actions.assign') }}</span>
+        </button>
       }
+    </div>
 
-      @if (pending(); as requestId) {
-        <p class="grants-pending" role="status">{{ t('access.grants.pending') }} {{ requestId }}</p>
-      }
+    @if (assignFormOpen()) {
+      <form class="table-form" [formGroup]="form" (ngSubmit)="assign()" novalidate>
+        <h3>{{ t('access.grants.assignTitle') }}</h3>
 
-      <h2>{{ t('access.grants.assignTitle') }}</h2>
-      <form class="grants-form" [formGroup]="form" (ngSubmit)="assign()" novalidate>
-        <mat-form-field appearance="outline">
-          <mat-label id="grant-user-label">{{ t('access.grants.user') }}</mat-label>
-          <mat-select aria-labelledby="grant-user-label" formControlName="userId" required>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.grants.user') }}</mat-label>
+          <mat-select formControlName="userId" required>
             @for (user of visibleUsers(); track user.id) {
               <mat-option [value]="user.id">{{ user.displayName }} — {{ user.email }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label id="grant-role-label">{{ t('access.grants.role') }}</mat-label>
-          <mat-select aria-labelledby="grant-role-label" formControlName="roleId" required>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.grants.role') }}</mat-label>
+          <mat-select formControlName="roleId" required>
             @for (role of roles(); track role.id) {
               <mat-option [value]="role.id">{{ role.name }} ({{ role.code }})</mat-option>
             }
           </mat-select>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label id="grant-scope-label">{{ t('access.grants.scope') }}</mat-label>
-          <mat-select aria-labelledby="grant-scope-label" formControlName="scope" required>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.grants.scope') }}</mat-label>
+          <mat-select formControlName="scope" required>
             @for (scope of availableScopes(); track scope) {
               <mat-option [value]="scope">{{ t(scopeKey(scope)) }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label id="grant-reason-label">{{ t('access.grants.reason') }}</mat-label>
-          <input aria-labelledby="grant-reason-label" formControlName="reason" matInput required type="text" />
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.grants.reason') }}</mat-label>
+          <input formControlName="reason" matInput required type="text" />
         </mat-form-field>
 
-        <button matButton="outlined" type="submit">{{ t('access.grants.assign') }}</button>
+        <button matButton type="submit">{{ t('common.actions.assign') }}</button>
       </form>
+    }
 
-      <h2>{{ t('access.grants.listTitle') }}</h2>
-      <amk-list-state
-        [empty]="!grants().length"
-        [errorKey]="loadError()"
-        [loading]="loading()"
-        (retry)="load()"
-        emptyKey="access.grants.empty"
-      />
+    <amk-list-state [empty]="false" [errorKey]="loadError()" [loading]="loading()" (retry)="load()" />
 
-      @if (!loading() && !loadError() && grants().length) {
-        <table class="grants-table">
-          <thead>
-            <tr>
-              <th>{{ t('access.grants.user') }}</th>
-              <th>{{ t('access.grants.role') }}</th>
-              <th>{{ t('access.grants.scope') }}</th>
-              <th>{{ t('access.grants.grantedBy') }}</th>
-              <th>{{ t('access.grants.actions') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (grant of grants(); track grant.id) {
-              <tr>
-                <td>{{ userName(grant.userId) }}</td>
-                <td>{{ roleName(grant.roleId) }}</td>
-                <td>{{ t(scopeKey(grant.scope)) }}</td>
-                <td>{{ userName(grant.grantedBy) }}</td>
-                <td>
-                  <button (click)="revoke(grant)" matButton type="button">{{ t('access.grants.revoke') }}</button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-    </mat-card-content>
-  </mat-card>
+    <table class="table" [dataSource]="dataSource" mat-table matSort>
+      <ng-container matColumnDef="userId">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.grants.user') }}
+        </th>
+        <td *matCellDef="let grant" mat-cell>{{ userName(grant.userId) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="roleId">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.grants.role') }}
+        </th>
+        <td *matCellDef="let grant" mat-cell>{{ roleName(grant.roleId) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="scope">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.grants.scope') }}
+        </th>
+        <td *matCellDef="let grant" mat-cell>{{ t(scopeKey(grant.scope)) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="grantedBy">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.grants.grantedBy') }}
+        </th>
+        <td *matCellDef="let grant" mat-cell>{{ userName(grant.grantedBy) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th *matHeaderCellDef mat-header-cell>{{ t('access.grants.actions') }}</th>
+        <td class="table-actions" *matCellDef="let grant" mat-cell>
+          <button
+            class="error"
+            [attr.aria-label]="
+              t('access.grants.revoke') + ': ' + roleName(grant.roleId) + ' — ' + userName(grant.userId)
+            "
+            [matTooltip]="t('access.grants.revoke')"
+            (click)="revoke(grant)"
+            matIconButton
+            matTooltipPosition="above"
+            type="button"
+          >
+            <mat-icon aria-hidden="true">link_off</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+      <tr *matRowDef="let grant; columns: displayedColumns" mat-row></tr>
+
+      <tr *matNoDataRow>
+        <td class="mat-cell table-empty" [attr.colspan]="displayedColumns.length">
+          @if (!loading() && !loadError()) {
+            {{ t('access.grants.empty') }}
+          }
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator [attr.aria-label]="t('access.grants.listTitle')" [pageSize]="25" [pageSizeOptions]="[25, 50, 100]" />
+  </div>
 </ng-container>

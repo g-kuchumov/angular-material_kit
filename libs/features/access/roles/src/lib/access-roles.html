@@ -1,100 +1,167 @@
 <ng-container *transloco="let t">
-  <mat-card class="roles-card">
-    <mat-card-header>
-      <mat-card-title>{{ t('access.roles.title') }}</mat-card-title>
-    </mat-card-header>
+  <div class="media-viewer">
+    <h2>{{ t('access.roles.title') }}</h2>
+    <p class="table-note">{{ t('access.roles.note') }}</p>
 
-    <mat-card-content>
-      <p class="roles-note">{{ t('access.roles.note') }}</p>
+    @if (pending(); as requestId) {
+      <p class="tertiary" role="status">{{ t('access.roles.pending') }} {{ requestId }}</p>
+    }
 
-      @if (pending(); as requestId) {
-        <p class="roles-pending" role="status">{{ t('access.roles.pending') }} {{ requestId }}</p>
+    <div class="table-toolbar">
+      <form class="table-filters" (ngSubmit)="onFilter()">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.roles.filter') }}</mat-label>
+          <input [formControl]="filter" matInput type="search" />
+        </mat-form-field>
+
+        <button
+          [attr.aria-label]="t('common.actions.search')"
+          [matTooltip]="t('common.actions.search')"
+          matButton
+          type="submit"
+        >
+          {{ t('common.actions.search') }}
+        </button>
+      </form>
+
+      @if (canCreate()) {
+        <button
+          class="tertiary"
+          [attr.aria-label]="t('access.roles.create')"
+          [matTooltip]="t('access.roles.create')"
+          (click)="openCreateForm()"
+          matButton
+          matTooltipPosition="above"
+          type="button"
+        >
+          <mat-icon aria-hidden="true">add</mat-icon>
+          <span>{{ t('common.actions.create') }}</span>
+        </button>
       }
+    </div>
 
-      <h2>{{ t('access.roles.catalog') }}</h2>
-      <amk-list-state
-        [empty]="!roles().length"
-        [errorKey]="loadError()"
-        [loading]="loading()"
-        (retry)="load()"
-        emptyKey="access.roles.empty"
-      />
+    @if (createFormOpen()) {
+      <form class="table-form" [formGroup]="createForm" (ngSubmit)="createRole()" novalidate>
+        <h3>{{ t('access.roles.createTitle') }}</h3>
 
-      @if (!loading() && !loadError() && roles().length) {
-        <table class="roles-table">
-          <thead>
-            <tr>
-              <th>{{ t('access.roles.code') }}</th>
-              <th>{{ t('access.roles.name') }}</th>
-              <th>{{ t('access.roles.permissions') }}</th>
-              <th>{{ t('access.roles.actions') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (role of roles(); track role.id) {
-              <tr>
-                <td>{{ role.code }}</td>
-                <td>{{ role.name }}</td>
-                <td>
-                  @for (permission of role.permissions; track permission) {
-                    <span class="roles-permission">{{ t('access.permissions.' + permission) }}</span>
-                  }
-                </td>
-                <td>
-                  <button (click)="selectRole(role)" matButton type="button">{{ t('access.roles.select') }}</button>
-                  @if (!role.system) {
-                    <button (click)="deleteRole(role.id)" matButton type="button">
-                      {{ t('access.roles.delete') }}
-                    </button>
-                  }
-                </td>
-              </tr>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.roles.code') }}</mat-label>
+          <input formControlName="code" matInput required type="text" />
+        </mat-form-field>
+
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.roles.name') }}</mat-label>
+          <input formControlName="name" matInput required type="text" />
+        </mat-form-field>
+
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.roles.permissions') }}</mat-label>
+          <mat-select formControlName="permissions" multiple>
+            @for (permission of catalog; track permission) {
+              <mat-option [value]="permission">{{ t('access.permissions.' + permission) }}</mat-option>
             }
-          </tbody>
-        </table>
-      }
+          </mat-select>
+        </mat-form-field>
 
-      <div class="roles-forms">
-        <form class="roles-form" [formGroup]="createForm" (ngSubmit)="createRole()" novalidate>
-          <h3>{{ t('access.roles.createTitle') }}</h3>
+        <div class="table-form-actions">
+          <button matButton type="submit">{{ t('common.actions.create') }}</button>
+          <button (click)="closeForms()" matButton type="button">{{ t('common.actions.cancel') }}</button>
+        </div>
+      </form>
+    }
 
-          <mat-form-field appearance="outline">
-            <mat-label id="role-code-label">{{ t('access.roles.code') }}</mat-label>
-            <input aria-labelledby="role-code-label" formControlName="code" matInput required type="text" />
-          </mat-form-field>
+    @if (editFormOpen()) {
+      <form class="table-form" [formGroup]="editForm" (ngSubmit)="updateRole()" novalidate>
+        <h3>{{ t('access.roles.updateTitle') }}</h3>
 
-          <mat-form-field appearance="outline">
-            <mat-label id="role-name-label">{{ t('access.roles.name') }}</mat-label>
-            <input aria-labelledby="role-name-label" formControlName="name" matInput required type="text" />
-          </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('access.roles.permissions') }}</mat-label>
+          <mat-select formControlName="permissions" multiple>
+            @for (permission of catalog; track permission) {
+              <mat-option [value]="permission">{{ t('access.permissions.' + permission) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label id="create-permissions-label">{{ t('access.roles.permissions') }}</mat-label>
-            <mat-select aria-labelledby="create-permissions-label" formControlName="permissions" multiple>
-              @for (permission of catalog; track permission) {
-                <mat-option [value]="permission">{{ t('access.permissions.' + permission) }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
+        <div class="table-form-actions">
+          @if (canUpdate()) {
+            <button matButton type="submit">{{ t('common.actions.update') }}</button>
+          }
+          <button (click)="closeForms()" matButton type="button">{{ t('common.actions.cancel') }}</button>
+        </div>
+      </form>
+    }
 
-          <button matButton="outlined" type="submit">{{ t('access.roles.create') }}</button>
-        </form>
+    <amk-list-state [empty]="false" [errorKey]="loadError()" [loading]="loading()" (retry)="load()" />
 
-        <form class="roles-form" [formGroup]="editForm" (ngSubmit)="updateRole()" novalidate>
-          <h3>{{ t('access.roles.updateTitle') }}</h3>
+    <table class="table" [dataSource]="dataSource" mat-table matSort>
+      <ng-container matColumnDef="code">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.roles.code') }}
+        </th>
+        <td *matCellDef="let role" mat-cell>{{ role.code }}</td>
+      </ng-container>
 
-          <mat-form-field appearance="outline">
-            <mat-label id="edit-permissions-label">{{ t('access.roles.permissions') }}</mat-label>
-            <mat-select aria-labelledby="edit-permissions-label" formControlName="permissions" multiple>
-              @for (permission of catalog; track permission) {
-                <mat-option [value]="permission">{{ t('access.permissions.' + permission) }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
+      <ng-container matColumnDef="name">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('access.roles.name') }}
+        </th>
+        <td *matCellDef="let role" mat-cell>{{ role.name }}</td>
+      </ng-container>
 
-          <button matButton="outlined" type="submit">{{ t('access.roles.update') }}</button>
-        </form>
-      </div>
-    </mat-card-content>
-  </mat-card>
+      <ng-container matColumnDef="permissions">
+        <th *matHeaderCellDef mat-header-cell>{{ t('access.roles.permissions') }}</th>
+        <td *matCellDef="let role" mat-cell>
+          @for (permission of role.permissions; track permission) {
+            <span class="roles-permission">{{ t('access.permissions.' + permission) }}</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th *matHeaderCellDef mat-header-cell>{{ t('access.roles.actions') }}</th>
+        <td class="table-actions" *matCellDef="let role" mat-cell>
+          @if (canUpdate()) {
+            <button
+              class="primary"
+              [attr.aria-label]="t('access.roles.update') + ': ' + role.name"
+              [matTooltip]="t('access.roles.update')"
+              (click)="selectRole(role)"
+              matIconButton
+              matTooltipPosition="above"
+              type="button"
+            >
+              <mat-icon aria-hidden="true">edit</mat-icon>
+            </button>
+          }
+          @if (canDelete() && !role.system) {
+            <button
+              class="error"
+              [attr.aria-label]="t('access.roles.delete') + ': ' + role.name"
+              [matTooltip]="t('access.roles.delete')"
+              (click)="deleteRole(role.id)"
+              matIconButton
+              matTooltipPosition="above"
+              type="button"
+            >
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+      <tr *matRowDef="let role; columns: displayedColumns" mat-row></tr>
+
+      <tr *matNoDataRow>
+        <td class="mat-cell table-empty" [attr.colspan]="displayedColumns.length">
+          @if (!loading() && !loadError()) {
+            {{ t('access.roles.empty') }}
+          }
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator [attr.aria-label]="t('access.roles.catalog')" [pageSize]="25" [pageSizeOptions]="[25, 50, 100]" />
+  </div>
 </ng-container>

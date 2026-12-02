@@ -50,7 +50,7 @@ export class ListState {
 
   public readonly empty = input(false);
 
-  public readonly emptyKey = input.required<string>();
+  public readonly emptyKey = input('');
 
   public readonly retry = output();
 }

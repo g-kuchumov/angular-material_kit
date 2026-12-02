@@ -21,8 +21,9 @@ describe('AccessAudit', () => {
     expect(fixture.componentInstance.events().length).toBe(2);
 
     fixture.componentInstance.filter.setValue('granted');
+    fixture.componentInstance.onFilter();
 
-    expect(fixture.componentInstance.filteredEvents().map((event) => event.id)).toEqual(['audit-1']);
+    expect(fixture.componentInstance.dataSource.filteredData.map((event) => event.id)).toEqual(['audit-1']);
   });
 
   it('пустой фильтр показывает все события', async () => {
@@ -30,7 +31,18 @@ describe('AccessAudit', () => {
     await fixture.whenStable();
 
     fixture.componentInstance.filter.setValue('нет такого');
+    fixture.componentInstance.onFilter();
 
-    expect(fixture.componentInstance.filteredEvents()).toEqual([]);
+    expect(fixture.componentInstance.dataSource.filteredData).toEqual([]);
+  });
+
+  it('подключает пагинацию и сортировку Material к таблице', async () => {
+    const fixture = TestBed.createComponent(AccessAudit);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    TestBed.tick();
+
+    expect(fixture.componentInstance.dataSource.paginator).toBeDefined();
+    expect(fixture.componentInstance.dataSource.sort).toBeDefined();
   });
 });

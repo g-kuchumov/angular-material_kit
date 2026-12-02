@@ -1,83 +1,148 @@
 <ng-container *transloco="let t">
-  <mat-card class="users-card">
-    <mat-card-header>
-      <mat-card-title>{{ t('users.list.title') }}</mat-card-title>
-    </mat-card-header>
+  <div class="media-viewer">
+    <h2>{{ t('users.list.title') }}</h2>
 
-    <mat-card-content>
-      @if (canCreate()) {
-        <button class="users-create" (click)="createUser()" matButton="filled" type="button">
-          {{ t('users.list.create') }}
-        </button>
-      }
-
-      <form class="users-filters" [formGroup]="form" (ngSubmit)="search()">
-        <mat-form-field appearance="outline">
-          <mat-label id="users-search-label">{{ t('users.list.search') }}</mat-label>
-          <input aria-labelledby="users-search-label" formControlName="search" matInput type="search" />
+    <div class="table-toolbar">
+      <form class="table-filters" [formGroup]="form" (ngSubmit)="search()">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('users.list.search') }}</mat-label>
+          <input formControlName="search" matInput type="search" />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label id="users-department-label">{{ t('users.list.department') }}</mat-label>
-          <mat-select
-            id="users-department-select"
-            aria-labelledby="users-department-label"
-            formControlName="departmentId"
-          >
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t('users.list.department') }}</mat-label>
+          <mat-select formControlName="departmentId">
             <mat-option value="">{{ t('users.list.allDepartments') }}</mat-option>
             @for (department of departments; track department) {
-              <mat-option [value]="department">{{ t('users.profile.departments.' + department) }}</mat-option>
+              <mat-option [value]="department">
+                {{ t('users.profile.departments.' + department) }}
+              </mat-option>
             }
           </mat-select>
         </mat-form-field>
 
-        <button matButton="outlined" type="submit">{{ t('users.list.searchButton') }}</button>
+        <button
+          [attr.aria-label]="t('users.list.searchButton')"
+          [matTooltip]="t('users.list.searchButton')"
+          matButton
+          type="submit"
+        >
+          {{ t('common.actions.search') }}
+        </button>
       </form>
 
-      <amk-list-state
-        [empty]="!usersList().length"
-        [errorKey]="loadError()"
-        [loading]="loading()"
-        (retry)="search()"
-        emptyKey="users.list.empty"
-      />
-
-      @if (!loading() && !loadError() && usersList().length) {
-        <table class="users-table">
-          <thead>
-            <tr>
-              <th>{{ t('users.list.name') }}</th>
-              <th>{{ t('users.list.email') }}</th>
-              <th>{{ t('users.list.department') }}</th>
-              <th>{{ t('users.list.status') }}</th>
-              <th>{{ t('users.list.actions') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of usersList(); track item.id) {
-              <tr>
-                <td>{{ item.displayName }}</td>
-                <td>{{ item.email }}</td>
-                <td>{{ t('users.profile.departments.' + item.departmentId) }}</td>
-                <td>{{ t('users.profile.statuses.' + item.status) }}</td>
-                <td>
-                  @if (canUpdate()) {
-                    <button (click)="editUser(item)" matButton type="button">{{ t('users.list.edit') }}</button>
-                  }
-                  @if (canManageStatus()) {
-                    <button (click)="toggleStatus(item.id, item.status)" matButton type="button">
-                      {{ t(item.status === 'active' ? 'users.list.disable' : 'users.list.enable') }}
-                    </button>
-                  }
-                  @if (canDelete()) {
-                    <button (click)="deleteUser(item)" matButton type="button">{{ t('users.list.delete') }}</button>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      @if (canCreate()) {
+        <button
+          class="tertiary"
+          [attr.aria-label]="t('users.list.create')"
+          [matTooltip]="t('users.list.create')"
+          (click)="createUser()"
+          matButton
+          type="button"
+        >
+          <mat-icon aria-hidden="true">person_add</mat-icon>
+          <span>{{ t('common.actions.create') }}</span>
+        </button>
       }
-    </mat-card-content>
-  </mat-card>
+    </div>
+
+    <amk-list-state [empty]="false" [errorKey]="loadError()" [loading]="loading()" (retry)="search()" />
+
+    <table class="users-table" [dataSource]="dataSource" mat-table matSort>
+      <ng-container matColumnDef="displayName">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('users.list.name') }}
+        </th>
+        <td *matCellDef="let item" mat-cell>{{ item.displayName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('users.list.email') }}
+        </th>
+        <td *matCellDef="let item" mat-cell>{{ item.email }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="departmentId">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('users.list.department') }}
+        </th>
+        <td *matCellDef="let item" mat-cell>
+          {{ t('users.profile.departments.' + item.departmentId) }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>
+          {{ t('users.list.status') }}
+        </th>
+        <td *matCellDef="let item" mat-cell>
+          {{ t('users.profile.statuses.' + item.status) }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th *matHeaderCellDef mat-header-cell>{{ t('users.list.actions') }}</th>
+        <td class="table-actions" *matCellDef="let item" mat-cell>
+          @if (canUpdate()) {
+            <button
+              class="primary"
+              [attr.aria-label]="t('users.list.edit') + ': ' + item.displayName"
+              [matTooltip]="t('users.list.edit')"
+              (click)="editUser(item)"
+              matIconButton
+              matTooltipPosition="above"
+              type="button"
+            >
+              <mat-icon aria-hidden="true">edit</mat-icon>
+            </button>
+          }
+
+          @if (canManageStatus()) {
+            @let isActive = item.status === 'active';
+            @let statusActionLabel = t(isActive ? 'users.list.disable' : 'users.list.enable');
+
+            <button
+              [attr.aria-label]="statusActionLabel + ': ' + item.displayName"
+              [class]="isActive ? 'secondary' : 'tertiary'"
+              [matTooltip]="statusActionLabel"
+              (click)="toggleStatus(item.id, item.status)"
+              matIconButton
+              matTooltipPosition="above"
+              type="button"
+            >
+              <mat-icon aria-hidden="true">{{ isActive ? 'block' : 'check_circle' }}</mat-icon>
+            </button>
+          }
+
+          @if (canDelete()) {
+            <button
+              class="error"
+              [attr.aria-label]="t('users.list.delete') + ': ' + item.displayName"
+              [matTooltip]="t('users.list.delete')"
+              (click)="deleteUser(item)"
+              matIconButton
+              matTooltipPosition="above"
+              type="button"
+            >
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+      <tr *matRowDef="let row; columns: displayedColumns" mat-row></tr>
+
+      <tr *matNoDataRow>
+        <td class="mat-cell table-empty" [attr.colspan]="displayedColumns.length">
+          @if (!loading() && !loadError()) {
+            {{ t('users.list.empty') }}
+          }
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator [attr.aria-label]="t('users.list.title')" [pageSize]="25" [pageSizeOptions]="[25, 50, 100]" />
+  </div>
 </ng-container>
