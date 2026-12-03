@@ -20,31 +20,6 @@ export interface SidenavFlatNode {
   hasChildren: boolean;
 }
 
-export const SIDENAV_ICONS: readonly string[] = [
-  'home',
-  'dashboard',
-  'settings',
-  'info',
-  'code',
-  'list',
-  'build',
-  'extension',
-  'star',
-  'favorite',
-  'message',
-  'notifications',
-  'lock',
-  'menu',
-  'add',
-  'delete',
-  'folder',
-  'description',
-  'link',
-  'apps',
-  'widgets',
-  'category',
-] as const;
-
 export function createSidenavNode(
   partial: Omit<SidenavNode, 'id' | 'children'> & Partial<Pick<SidenavNode, 'id' | 'children'>>,
 ): SidenavNode {

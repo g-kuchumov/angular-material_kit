@@ -60,7 +60,7 @@
       </ng-container>
 
       <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
-      <tr *matRowDef="let event; columns: displayedColumns" mat-row></tr>
+      <tr *matRowDef="let _; columns: displayedColumns" mat-row></tr>
 
       <tr *matNoDataRow>
         <td class="mat-cell table-empty" [attr.colspan]="displayedColumns.length">

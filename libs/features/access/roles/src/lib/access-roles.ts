@@ -1,7 +1,7 @@
 import { ACCESS_API } from '@amk/domain-access-api';
 import { Permission, PERMISSION_CATALOG, Role } from '@amk/domain-access-model';
 import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -37,6 +37,7 @@ import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
     MatTooltip,
     TranslocoDirective,
     ListState,
+    FormsModule,
   ],
   templateUrl: './access-roles.html',
   styleUrl: './access-roles.scss',

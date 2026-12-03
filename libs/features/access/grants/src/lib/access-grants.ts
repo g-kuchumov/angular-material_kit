@@ -4,7 +4,7 @@ import { AUTH_API } from '@amk/domain-auth-api';
 import { USERS_API } from '@amk/domain-users-api';
 import { DepartmentId } from '@amk/domain-users-model';
 import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -43,6 +43,7 @@ const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
     MatTooltip,
     TranslocoDirective,
     ListState,
+    FormsModule,
   ],
   templateUrl: './access-grants.html',
   styleUrl: './access-grants.scss',

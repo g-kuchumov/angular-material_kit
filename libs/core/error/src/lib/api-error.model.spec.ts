@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 
-import { ApiErrorException, apiErrorKey, normalizeApiError } from './api-error.model';
+import { ApiErrorException, apiErrorKey, normalizeApiError } from '@amk/core-error';
 
 describe('normalizeApiError', () => {
   it('извлекает код, сообщение и traceId из формата ошибки backend', () => {

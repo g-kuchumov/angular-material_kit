@@ -10,7 +10,8 @@
     "lint": "nx lint",
     "lib": "node tools/new-lib.mjs",
     "format": "prettier --write .",
-    "lint:fix": "eslint --fix ."
+    "lint:fix": "eslint --fix .",
+    "postinstall": "node tools/sonar-rules-setup.js"
   },
   "private": true,
   "packageManager": "npm@11.16.0",

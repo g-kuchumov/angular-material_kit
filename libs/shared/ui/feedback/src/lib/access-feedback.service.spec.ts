@@ -4,7 +4,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
 
 import { provideTestTransloco } from '@amk/shared-testing';
-import { AccessFeedbackService } from './access-feedback.service';
+import { AccessFeedbackService } from '@amk/shared-ui-feedback';
 import { ConfirmDialog } from './confirm-dialog';
 
 describe('AccessFeedbackService', () => {

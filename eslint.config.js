@@ -5,12 +5,13 @@ const angular = require('angular-eslint');
 const eslintConfigPrettier = require('eslint-config-prettier');
 const eslintPluginPrettier = require('eslint-plugin-prettier');
 const nx = require('@nx/eslint-plugin');
+const { defineConfig } = require('eslint/config');
 
 module.exports = (async () => {
   const rxjsXPlugin = await import('eslint-plugin-rxjs-x');
   const rxjsX = rxjsXPlugin.default || rxjsXPlugin;
 
-  return tseslint.config(
+  return defineConfig(
     { ignores: ['dist/**', '.angular/**', 'node_modules/**'] },
     ...nx.configs['flat/base'],
     {

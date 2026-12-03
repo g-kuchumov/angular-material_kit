@@ -2,7 +2,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 
-import { MENU_CONTEXT } from '../menu-context.token';
+import { MENU_CONTEXT } from '@amk/shared-ui-menus';
 import { NotificationMenu } from './notification-menu';
 
 describe('NotificationMenu', () => {

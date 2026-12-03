@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatCheckbox, MatCheckboxChange } from '@angular/material/checkbox';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -17,6 +17,7 @@ import { AUTH_API } from '@amk/domain-auth-api';
 import { BRANCH_API } from '@amk/domain-branches-api';
 import { Branch, BranchId } from '@amk/domain-branches-model';
 import { ListState } from '@amk/shared-ui-feedback';
+import { MatButton } from '@angular/material/button';
 
 export type AccessLevel = 'none' | 'read' | 'write';
 
@@ -52,6 +53,8 @@ type ActionKey = 'read' | 'update';
     MatTooltip,
     TranslocoDirective,
     ListState,
+    FormsModule,
+    MatButton,
   ],
   templateUrl: './access-branches.html',
   styleUrl: './access-branches.scss',
