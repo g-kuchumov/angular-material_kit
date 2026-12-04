@@ -1,39 +1,144 @@
 <ng-container *transloco="let t">
-  <div class="media-viewer">
+  <div class="media-viewer profile-page">
     <h2>{{ t('users.profile.title') }}</h2>
 
     @if (user(); as current) {
-      <dl class="profile-summary">
-        <dt>{{ t('users.profile.email') }}</dt>
-        <dd>{{ current.email }}</dd>
-        <dt>{{ t('users.profile.department') }}</dt>
-        <dd>{{ t('users.profile.departments.' + current.departmentId) }}</dd>
-        <dt>{{ t('users.profile.status') }}</dt>
-        <dd>{{ t('users.profile.statuses.' + current.status) }}</dd>
-      </dl>
+      <section class="profile-layout">
+        <div class="profile-photo-column">
+          <div class="profile-avatar" aria-hidden="true">
+            @if (current.avatarUrl && !avatarLoadFailed()) {
+              <img [src]="current.avatarUrl" (error)="onAvatarError()" alt="" />
+            } @else {
+              <span class="profile-avatar-initials">{{ initials() }}</span>
+            }
+          </div>
+        </div>
 
-      <form class="profile-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label>{{ t('users.profile.displayName') }}</mat-label>
-          <input formControlName="displayName" matInput required type="text" />
-          @if (form.controls.displayName.hasError('required')) {
-            <mat-error>{{ t('users.profile.displayNameRequired') }}</mat-error>
+        <div class="profile-main-column">
+          <div class="profile-identity">
+            <div class="profile-identity-text">
+              <h3 class="profile-name">{{ current.displayName }}</h3>
+              <p class="profile-roles tertiary">
+                @for (role of current.roles?.length ? current.roles : ['STUDENT']; track role) {
+                  <span class="profile-role">{{ t('users.profile.roles.' + role) }}</span>
+                }
+              </p>
+            </div>
+
+            @if (!editing()) {
+              <button (click)="startEditing()" matButton="outlined" type="button">
+                {{ t('users.profile.edit') }}
+              </button>
+            }
+          </div>
+
+          <dl class="profile-summary">
+            <dt>{{ t('users.profile.login') }}</dt>
+            <dd>{{ current.login }}</dd>
+            <dt>{{ t('users.profile.email') }}</dt>
+            <dd>{{ current.email }}</dd>
+            <dt>{{ t('users.profile.phone') }}</dt>
+            <dd>{{ current.phone || '—' }}</dd>
+            <dt>{{ t('users.profile.gender') }}</dt>
+            <dd>{{ t('users.profile.genders.' + current.gender) }}</dd>
+            <dt>{{ t('users.profile.department') }}</dt>
+            <dd>{{ t('users.profile.departments.' + current.departmentId) }}</dd>
+            <dt>{{ t('users.profile.status') }}</dt>
+            <dd>{{ t('users.profile.statuses.' + current.status) }}</dd>
+          </dl>
+
+          @if (current.studentProfile; as student) {
+            <section class="profile-domain" aria-labelledby="student-profile-title">
+              <h3 id="student-profile-title">{{ t('users.profile.student.title') }}</h3>
+              <dl class="profile-summary">
+                <dt>{{ t('users.profile.student.branch') }}</dt>
+                <dd>{{ student.branchName }}</dd>
+                <dt>{{ t('users.profile.student.status') }}</dt>
+                <dd>{{ t('users.profile.student.statuses.' + student.status) }}</dd>
+                <dt>{{ t('users.profile.student.needsDormitory') }}</dt>
+                <dd>{{ student.needsDormitory ? t('common.actions.confirm') : '—' }}</dd>
+                <dt>{{ t('users.profile.student.benefit') }}</dt>
+                <dd>{{ student.benefitCategoryName || '—' }}</dd>
+              </dl>
+
+              <h4>{{ t('users.profile.student.enrollments') }}</h4>
+              <ul class="profile-enrollments">
+                @for (enrollment of student.enrollments; track enrollment.speciality + '-' + enrollment.kind) {
+                  <li>
+                    <span class="enrollment-kind">{{ t('users.profile.student.kinds.' + enrollment.kind) }}</span>
+                    <span>{{ enrollment.speciality }}</span>
+                    @if (enrollment.group) {
+                      <span>{{ enrollment.group }}</span>
+                    }
+                    @if (enrollment.course) {
+                      <span>{{ enrollment.course }} {{ t('users.profile.student.course') }}</span>
+                    }
+                    <span>{{ enrollment.branchName }}</span>
+                    <span class="enrollment-status">
+                      {{ t('users.profile.student.enrollmentStatuses.' + enrollment.status) }}
+                    </span>
+                  </li>
+                }
+              </ul>
+            </section>
           }
-        </mat-form-field>
 
-        <mat-form-field subscriptSizing="dynamic">
-          <mat-label>{{ t('users.profile.avatarUrl') }}</mat-label>
-          <input formControlName="avatarUrl" matInput type="url" />
-        </mat-form-field>
+          @if (current.staffProfile; as staff) {
+            <section class="profile-domain" aria-labelledby="staff-profile-title">
+              <h3 id="staff-profile-title">{{ t('users.profile.staff.title') }}</h3>
+              <dl class="profile-summary">
+                <dt>{{ t('users.profile.staff.branch') }}</dt>
+                <dd>{{ staff.branchName }}</dd>
+                <dt>{{ t('users.profile.staff.position') }}</dt>
+                <dd>{{ t('users.profile.staff.positions.' + staff.position) }}</dd>
+                <dt>{{ t('users.profile.staff.status') }}</dt>
+                <dd>{{ t('users.profile.staff.statuses.' + staff.status) }}</dd>
+              </dl>
+            </section>
+          }
 
-        <button class="profile-save" matButton type="submit">
-          {{ t('common.actions.save') }}
-        </button>
-      </form>
+          @if (editing()) {
+            <section class="profile-edit" aria-labelledby="profile-edit-title">
+              <h3 id="profile-edit-title">
+                {{ t('users.profile.editTitle') }}
+                <amk-hint-icon [text]="t('users.profile.identityNote')" />
+              </h3>
+              <form class="profile-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+                <div class="profile-form-row profile-form-row--two">
+                  <mat-form-field subscriptSizing="dynamic">
+                    <mat-label>{{ t('users.profile.email') }}</mat-label>
+                    <input formControlName="email" matInput required type="email" />
+                    @if (form.controls.email.hasError('required') || form.controls.email.hasError('email')) {
+                      <mat-error>{{ t('users.profile.emailRequired') }}</mat-error>
+                    }
+                  </mat-form-field>
 
-      @if (saved()) {
-        <p class="tertiary" role="status">{{ t('users.profile.saved') }}</p>
-      }
+                  <mat-form-field subscriptSizing="dynamic">
+                    <mat-label>{{ t('users.profile.phone') }}</mat-label>
+                    <input formControlName="phone" matInput type="tel" />
+                  </mat-form-field>
+                </div>
+
+                <div class="profile-form-row profile-form-row--single">
+                  <mat-form-field subscriptSizing="dynamic">
+                    <mat-label>{{ t('users.profile.avatarUrl') }}</mat-label>
+                    <input formControlName="avatarUrl" matInput type="url" />
+                  </mat-form-field>
+                </div>
+
+                <div class="profile-form-actions">
+                  <button (click)="cancelEditing()" matButton type="button">
+                    {{ t('common.actions.cancel') }}
+                  </button>
+                  <button class="profile-save" matButton="filled" type="submit">
+                    {{ t('common.actions.save') }}
+                  </button>
+                </div>
+              </form>
+            </section>
+          }
+        </div>
+      </section>
     } @else {
       <p class="table-note">{{ t('users.profile.loading') }}</p>
     }

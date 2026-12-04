@@ -49,7 +49,10 @@
       "@amk/domain-branches-data-access": ["./libs/domain/branches/data-access/src/index.ts"],
       "@amk/features-access-branches": ["./libs/features/access/branches/src/index.ts"],
       "@amk/shared-ui-feedback": ["./libs/shared/ui/feedback/src/index.ts"],
-      "@amk/core-error": ["./libs/core/error/src/index.ts"]
+      "@amk/core-error": ["./libs/core/error/src/index.ts"],
+      "@amk/domain-students-model": ["./libs/domain/students/model/src/index.ts"],
+      "@amk/domain-students-api": ["./libs/domain/students/api/src/index.ts"],
+      "@amk/domain-students-data-access": ["./libs/domain/students/data-access/src/index.ts"]
     }
   }
 }

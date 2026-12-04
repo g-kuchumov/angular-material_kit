@@ -3,6 +3,7 @@ import { computed, Injectable, signal } from '@angular/core';
 import { UsersApi } from '@amk/domain-users-api';
 import {
   CreateUserRequest,
+  formatUserDisplayName,
   Paged,
   UpdateProfileRequest,
   UpdateUserRequest,
@@ -22,63 +23,182 @@ import {
 const SEED_USERS: readonly UserDetail[] = [
   {
     id: 'u-1',
+    login: 'anna',
     email: 'anna@amk.local',
-    displayName: 'Анна Иванова',
+    lastName: 'Иванова',
+    firstName: 'Анна',
+    middleName: 'Сергеевна',
+    displayName: 'Иванова Анна Сергеевна',
+    gender: 'female',
+    phone: '+7 900 100-00-01',
     departmentId: 'it',
     status: 'active',
+    roles: ['STAFF'],
+    staffProfile: {
+      branchName: 'Главный корпус',
+      position: 'admin',
+      status: 'active',
+    },
     createdAt: '2026-01-10T09:00:00.000Z',
     updatedAt: '2026-01-10T09:00:00.000Z',
   },
   {
     id: 'u-2',
+    login: 'boris',
     email: 'boris@amk.local',
-    displayName: 'Борис Петров',
+    lastName: 'Петров',
+    firstName: 'Борис',
+    middleName: 'Игоревич',
+    displayName: 'Петров Борис Игоревич',
+    gender: 'male',
+    phone: '+7 900 100-00-02',
     departmentId: 'hr',
     status: 'active',
+    roles: ['STAFF'],
+    staffProfile: {
+      branchName: 'Главный корпус',
+      position: 'admin',
+      status: 'active',
+    },
     createdAt: '2026-01-11T09:00:00.000Z',
     updatedAt: '2026-01-11T09:00:00.000Z',
   },
   {
     id: 'u-3',
+    login: 'victor',
     email: 'victor@amk.local',
-    displayName: 'Виктор Сидоров',
+    lastName: 'Сидоров',
+    firstName: 'Виктор',
+    middleName: 'Алексеевич',
+    displayName: 'Сидоров Виктор Алексеевич',
+    gender: 'male',
+    phone: '+7 900 100-00-03',
     departmentId: 'finance',
     status: 'pending',
+    roles: ['STUDENT'],
+    studentProfile: {
+      branchName: 'Филиал №1',
+      status: 'active',
+      needsDormitory: true,
+      benefitCategoryName: 'Общая категория',
+      enrollments: [
+        {
+          kind: 'main',
+          speciality: 'Информационные системы',
+          group: 'ИС-21',
+          course: 3,
+          branchName: 'Филиал №1',
+          status: 'active',
+        },
+      ],
+    },
     createdAt: '2026-01-12T09:00:00.000Z',
     updatedAt: '2026-01-12T09:00:00.000Z',
   },
   {
     id: 'u-4',
+    login: 'access',
     email: 'access@amk.local',
-    displayName: 'Администратор доступа',
+    lastName: 'Кузнецова',
+    firstName: 'Марина',
+    middleName: 'Олеговна',
+    displayName: 'Кузнецова Марина Олеговна',
+    gender: 'female',
+    phone: '+7 900 100-00-04',
     departmentId: 'it',
     status: 'active',
+    roles: ['STAFF'],
+    staffProfile: {
+      branchName: 'Главный корпус',
+      position: 'admin',
+      status: 'active',
+    },
     createdAt: '2026-01-13T09:00:00.000Z',
     updatedAt: '2026-01-13T09:00:00.000Z',
   },
   {
     id: 'u-5',
+    login: 'approver',
     email: 'approver@amk.local',
-    displayName: 'Подписант заявок',
+    lastName: 'Романов',
+    firstName: 'Дмитрий',
+    middleName: 'Павлович',
+    displayName: 'Романов Дмитрий Павлович',
+    gender: 'male',
+    phone: '+7 900 100-00-05',
     departmentId: 'it',
     status: 'active',
+    roles: ['STAFF'],
+    staffProfile: {
+      branchName: 'Главный корпус',
+      position: 'commandant',
+      status: 'active',
+    },
     createdAt: '2026-01-14T09:00:00.000Z',
     updatedAt: '2026-01-14T09:00:00.000Z',
   },
   {
     id: 'u-6',
+    login: 'auditor',
     email: 'auditor@amk.local',
-    displayName: 'Аудитор',
+    lastName: 'Смирнова',
+    firstName: 'Елена',
+    middleName: 'Викторовна',
+    displayName: 'Смирнова Елена Викторовна',
+    gender: 'female',
+    phone: '+7 900 100-00-06',
     departmentId: 'it',
     status: 'active',
+    roles: ['STAFF'],
+    staffProfile: {
+      branchName: 'Главный корпус',
+      position: 'accountant',
+      status: 'active',
+    },
     createdAt: '2026-01-15T09:00:00.000Z',
     updatedAt: '2026-01-15T09:00:00.000Z',
   },
 ];
 
+function optional(value: string | undefined): string | undefined {
+  return value?.trim() ? value.trim() : undefined;
+}
+
 function toSummary(user: UserDetail): UserSummary {
-  const { id, email, displayName, departmentId, status, avatarUrl } = user;
-  return { id, email, displayName, departmentId, status, avatarUrl };
+  const {
+    id,
+    login,
+    email,
+    lastName,
+    firstName,
+    middleName,
+    displayName,
+    gender,
+    phone,
+    departmentId,
+    status,
+    avatarUrl,
+    roles,
+    studentProfile,
+    staffProfile,
+  } = user;
+  return {
+    id,
+    login,
+    email,
+    lastName,
+    firstName,
+    middleName,
+    displayName,
+    gender,
+    phone,
+    departmentId,
+    status,
+    avatarUrl,
+    roles,
+    studentProfile,
+    staffProfile,
+  };
 }
 
 @Injectable()
@@ -101,8 +221,8 @@ export class UsersService implements UsersApi {
 
     return this.detailState()
       .filter((user) => {
-        const matchesSearch =
-          !search || user.displayName.toLowerCase().includes(search) || user.email.toLowerCase().includes(search);
+        const haystack = `${user.displayName} ${user.email} ${user.login} ${user.phone ?? ''}`.toLowerCase();
+        const matchesSearch = !search || haystack.includes(search);
         const matchesDepartment = !query.departmentId || user.departmentId === query.departmentId;
         return matchesSearch && matchesDepartment;
       })
@@ -140,7 +260,19 @@ export class UsersService implements UsersApi {
 
     const updatedAt = new Date().toISOString();
     this.detailState.update((users) =>
-      users.map((user) => (user.id === current.id ? { ...user, ...patch, updatedAt } : user)),
+      users.map((user) => {
+        if (user.id !== current.id) {
+          return user;
+        }
+        const next = {
+          ...user,
+          ...(patch.email !== undefined ? { email: patch.email.trim().toLowerCase() } : {}),
+          ...(patch.phone !== undefined ? { phone: optional(patch.phone) } : {}),
+          ...(patch.avatarUrl !== undefined ? { avatarUrl: optional(patch.avatarUrl) } : {}),
+          updatedAt,
+        };
+        return next;
+      }),
     );
 
     const refreshed = this.detailState().find((user) => user.id === current.id);
@@ -162,21 +294,35 @@ export class UsersService implements UsersApi {
 
   public createUser(input: CreateUserRequest): Promise<UserDetail> {
     const email = input.email.trim().toLowerCase();
-    const displayName = input.displayName.trim();
-    if (!email || !displayName || !input.departmentId) {
-      return Promise.reject(new Error('Заполните имя, email и подразделение'));
+    const login = input.login.trim();
+    const lastName = input.lastName.trim();
+    const firstName = input.firstName.trim();
+    if (!email || !login || !lastName || !firstName || !input.departmentId) {
+      return Promise.reject(new Error('Заполните логин, ФИО, email и подразделение'));
     }
-    if (this.detailState().some((user) => user.email.toLowerCase() === email)) {
+    if (
+      this.detailState().some(
+        (user) => user.email.toLowerCase() === email || user.login.toLowerCase() === login.toLowerCase(),
+      )
+    ) {
       return Promise.reject(new Error(`Пользователь ${email} уже существует`));
     }
 
     const now = new Date().toISOString();
     const id = `u-${String(this.nextUserId)}`;
     this.nextUserId += 1;
+    const middleName = optional(input.middleName);
+    const phone = optional(input.phone);
     const user: UserDetail = {
       id,
+      login,
       email,
-      displayName,
+      lastName,
+      firstName,
+      middleName,
+      displayName: formatUserDisplayName({ lastName, firstName, middleName }),
+      gender: input.gender,
+      phone,
       departmentId: input.departmentId,
       status: input.status ?? 'pending',
       createdAt: now,
@@ -193,16 +339,29 @@ export class UsersService implements UsersApi {
     }
 
     const email = patch.email?.trim().toLowerCase();
-    if (email && this.detailState().some((user) => user.id !== id && user.email.toLowerCase() === email)) {
-      return Promise.reject(new Error(`Пользователь ${email} уже существует`));
+    const login = patch.login?.trim();
+    if (
+      (email && this.detailState().some((user) => user.id !== id && user.email.toLowerCase() === email)) ||
+      (login && this.detailState().some((user) => user.id !== id && user.login.toLowerCase() === login.toLowerCase()))
+    ) {
+      return Promise.reject(new Error(`Пользователь ${email ?? login ?? id} уже существует`));
     }
 
-    const updated: UserDetail = {
+    const next = {
       ...existing,
       ...(email ? { email } : {}),
-      ...(patch.displayName ? { displayName: patch.displayName.trim() } : {}),
+      ...(login ? { login } : {}),
+      ...(patch.lastName ? { lastName: patch.lastName.trim() } : {}),
+      ...(patch.firstName ? { firstName: patch.firstName.trim() } : {}),
+      middleName: patch.middleName !== undefined ? optional(patch.middleName) : existing.middleName,
+      ...(patch.gender ? { gender: patch.gender } : {}),
+      phone: patch.phone !== undefined ? optional(patch.phone) : existing.phone,
       ...(patch.departmentId ? { departmentId: patch.departmentId } : {}),
       ...(patch.status ? { status: patch.status } : {}),
+    };
+    const updated: UserDetail = {
+      ...next,
+      displayName: formatUserDisplayName(next),
       updatedAt: new Date().toISOString(),
     };
     this.detailState.update((users) => users.map((user) => (user.id === id ? updated : user)));

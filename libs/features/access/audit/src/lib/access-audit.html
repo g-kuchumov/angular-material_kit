@@ -1,7 +1,9 @@
 <ng-container *transloco="let t">
   <div class="media-viewer">
-    <h2>{{ t('access.audit.title') }}</h2>
-    <p class="table-note">{{ t('access.audit.note') }}</p>
+    <h2>
+      {{ t('access.audit.title') }}
+      <amk-hint-icon [text]="t('access.audit.note')" />
+    </h2>
 
     <div class="table-toolbar">
       <form class="table-filters" (ngSubmit)="onFilter()">

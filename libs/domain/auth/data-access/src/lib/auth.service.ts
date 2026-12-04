@@ -61,7 +61,7 @@ export class AuthService implements AuthApi {
   }
 
   public register(request: RegisterRequest): Promise<void> {
-    if (!request.email || !request.password || !request.departmentId) {
+    if (!request.email || !request.password || !request.departmentId || !request.lastName || !request.firstName) {
       return Promise.reject(new Error('Заполните обязательные поля регистрации'));
     }
     // Регистрация не выполняет вход: после успеха пользователь направляется на /login.

@@ -1,4 +1,4 @@
-import { DepartmentId, UserId } from '@amk/domain-users-model';
+import { DepartmentId, Gender, UserId } from '@amk/domain-users-model';
 
 /** Учётные данные для входа. */
 export interface Credentials {
@@ -8,7 +8,12 @@ export interface Credentials {
 
 /** Регистрация создаёт пользователя в его отделе; пароль на клиент не возвращается. */
 export interface RegisterRequest extends Credentials {
-  readonly displayName: string;
+  readonly login: string;
+  readonly lastName: string;
+  readonly firstName: string;
+  readonly middleName?: string;
+  readonly gender: Gender;
+  readonly phone?: string;
   readonly departmentId: DepartmentId;
 }
 

@@ -1,7 +1,9 @@
 <ng-container *transloco="let t">
   <div class="media-viewer">
-    <h2>{{ t('access.branches.title') }}</h2>
-    <p class="table-note">{{ t('access.branches.note') }}</p>
+    <h2>
+      {{ t('access.branches.title') }}
+      <amk-hint-icon [text]="t('access.branches.note')" />
+    </h2>
 
     @if (allBranchesGranted()) {
       <p class="tertiary">{{ t('access.branches.allGranted') }}</p>

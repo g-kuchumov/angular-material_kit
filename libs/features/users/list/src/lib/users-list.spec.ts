@@ -12,8 +12,11 @@ import { UserFormDialog, UserFormValue } from './user-form-dialog';
 import { UsersList } from './users-list';
 
 const FORM_VALUE: UserFormValue = {
-  displayName: 'Новый пользователь',
+  login: 'new',
   email: 'new@amk.local',
+  lastName: 'Новый',
+  firstName: 'Пользователь',
+  gender: 'male',
   departmentId: 'it',
 };
 

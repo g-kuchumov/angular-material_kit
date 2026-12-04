@@ -13,7 +13,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslocoDirective } from '@ngneat/transloco';
 
-import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
+import { AccessFeedbackService, HintIcon, ListState } from '@amk/shared-ui-feedback';
 
 /**
  * Управление ролями. Каталог прав неизменяем, а каждое изменение роли
@@ -36,6 +36,7 @@ import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
     MatTableModule,
     MatTooltip,
     TranslocoDirective,
+    HintIcon,
     ListState,
     FormsModule,
   ],

@@ -31,7 +31,7 @@ class TestAuthApi implements AuthApi {
   }
 
   public register(request: RegisterRequest): Promise<void> {
-    if (!request.email || !request.password || !request.departmentId) {
+    if (!request.email || !request.password || !request.departmentId || !request.lastName || !request.firstName) {
       return Promise.reject(new Error('Заполните обязательные поля регистрации'));
     }
     return Promise.resolve();

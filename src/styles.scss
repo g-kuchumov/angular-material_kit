@@ -594,7 +594,7 @@ mat-paginator {
  ******************************************************************************/
 
 .media-viewer {
-  max-height: calc(100vh - var(--toolbar-height) - var(--breadcrumbs-height) - .3rem);
+  max-height: calc(100vh - var(--toolbar-height) - var(--breadcrumbs-height) - 1.75rem);
   overflow: auto;
   padding: 1rem;
   margin: .3rem 0 0 0;

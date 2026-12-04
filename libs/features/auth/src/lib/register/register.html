@@ -12,21 +12,69 @@
       <mat-card-content>
         <form class="register-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
           <mat-form-field appearance="outline">
-            <mat-label id="name-label">{{ t('auth.register.name') }}</mat-label>
+            <mat-label id="last-name-label">{{ t('auth.register.lastName') }}</mat-label>
             <input
-              id="name-input"
-              aria-labelledby="name-label"
-              autocomplete="name"
-              formControlName="name"
+              id="last-name-input"
+              aria-labelledby="last-name-label"
+              autocomplete="family-name"
+              formControlName="lastName"
               matInput
               required
               type="text"
             />
-            @if (form.controls.name.hasError('required')) {
-              <mat-error>{{ t('auth.register.nameRequired') }}</mat-error>
-            } @else if (form.controls.name.hasError('minlength')) {
-              <mat-error>{{ t('auth.register.nameMinLength') }}</mat-error>
+            @if (form.controls.lastName.hasError('required') || form.controls.lastName.hasError('minlength')) {
+              <mat-error>{{ t('auth.register.lastNameRequired') }}</mat-error>
             }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label id="first-name-label">{{ t('auth.register.firstName') }}</mat-label>
+            <input
+              id="first-name-input"
+              aria-labelledby="first-name-label"
+              autocomplete="given-name"
+              formControlName="firstName"
+              matInput
+              required
+              type="text"
+            />
+            @if (form.controls.firstName.hasError('required') || form.controls.firstName.hasError('minlength')) {
+              <mat-error>{{ t('auth.register.firstNameRequired') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label id="middle-name-label">{{ t('auth.register.middleName') }}</mat-label>
+            <input
+              id="middle-name-input"
+              aria-labelledby="middle-name-label"
+              autocomplete="additional-name"
+              formControlName="middleName"
+              matInput
+              type="text"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label id="gender-label">{{ t('auth.register.gender') }}</mat-label>
+            <mat-select id="gender-select" aria-labelledby="gender-label" formControlName="gender" required>
+              @for (gender of genders; track gender) {
+                <mat-option [value]="gender">{{ t('users.profile.genders.' + gender) }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label id="phone-label">{{ t('auth.register.phone') }}</mat-label>
+            <input
+              id="phone-input"
+              aria-labelledby="phone-label"
+              autocomplete="tel"
+              formControlName="phone"
+              inputmode="tel"
+              matInput
+              type="tel"
+            />
           </mat-form-field>
 
           <mat-form-field appearance="outline">

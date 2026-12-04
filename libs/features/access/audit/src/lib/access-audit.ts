@@ -11,7 +11,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslocoDirective } from '@ngneat/transloco';
 
-import { ListState } from '@amk/shared-ui-feedback';
+import { HintIcon, ListState } from '@amk/shared-ui-feedback';
 import { MatButton } from '@angular/material/button';
 
 /** Журнал только для чтения: у клиента нет контракта на изменение событий. */
@@ -27,6 +27,7 @@ import { MatButton } from '@angular/material/button';
     MatTableModule,
     MatTooltip,
     TranslocoDirective,
+    HintIcon,
     ListState,
     FormsModule,
     MatButton,

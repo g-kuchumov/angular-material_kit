@@ -1,7 +1,9 @@
 <ng-container *transloco="let t">
   <div class="media-viewer">
-    <h2>{{ t('access.approvals.title') }}</h2>
-    <p class="table-note">{{ t('access.approvals.note') }}</p>
+    <h2>
+      {{ t('access.approvals.title') }}
+      <amk-hint-icon [text]="t('access.approvals.note')" />
+    </h2>
 
     @if (error(); as errorKey) {
       <p class="error" role="alert">{{ t(errorKey) }}</p>

@@ -16,7 +16,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslocoDirective } from '@ngneat/transloco';
 
-import { AccessFeedbackService, ListState } from '@amk/shared-ui-feedback';
+import { AccessFeedbackService, HintIcon, ListState } from '@amk/shared-ui-feedback';
 
 const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
 
@@ -42,6 +42,7 @@ const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
     MatTableModule,
     MatTooltip,
     TranslocoDirective,
+    HintIcon,
     ListState,
     FormsModule,
   ],

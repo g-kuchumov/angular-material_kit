@@ -1,5 +1,5 @@
 import { AUTH_API } from '@amk/domain-auth-api';
-import { DepartmentId } from '@amk/domain-users-model';
+import { DepartmentId, Gender } from '@amk/domain-users-model';
 import { Footer } from '@amk/shared-ui-footer';
 import { Logo } from '@amk/shared-ui-logo';
 import { Component, inject, signal } from '@angular/core';
@@ -19,6 +19,8 @@ import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@ngneat/transloco';
+
+import { AccessFeedbackService } from '@amk/shared-ui-feedback';
 
 /** Отделы фиксированы каталогом — пользователь не может задать свой скоуп. */
 const DEPARTMENTS: readonly DepartmentId[] = ['it', 'hr', 'finance'];
@@ -56,15 +58,23 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 export class Register {
   private readonly auth = inject(AUTH_API);
 
+  private readonly feedback = inject(AccessFeedbackService);
+
   private readonly router = inject(Router);
 
   public readonly departments = DEPARTMENTS;
+
+  public readonly genders: readonly Gender[] = ['male', 'female'];
 
   public readonly error = signal<string | null>(null);
 
   public readonly form = new FormGroup(
     {
-      name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+      lastName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+      firstName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+      middleName: new FormControl('', { nonNullable: true }),
+      gender: new FormControl<Gender>('male', { nonNullable: true, validators: [Validators.required] }),
+      phone: new FormControl('', { nonNullable: true }),
       email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
       password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6)] }),
       confirmPassword: new FormControl('', {
@@ -82,14 +92,28 @@ export class Register {
       return;
     }
 
-    const { name, email, password, departmentId } = this.form.getRawValue();
-    void this.auth.register({ displayName: name, email: email, password: password, departmentId: departmentId }).then(
-      () => {
-        void this.router.navigate(['/login']);
-      },
-      () => {
-        this.error.set('auth.register.failed');
-      },
-    );
+    const { lastName, firstName, middleName, gender, phone, email, password, departmentId } = this.form.getRawValue();
+    const login = email.split('@')[0] || email;
+    void this.auth
+      .register({
+        login,
+        lastName,
+        firstName,
+        middleName: middleName || undefined,
+        gender,
+        phone: phone || undefined,
+        email,
+        password,
+        departmentId,
+      })
+      .then(
+        () => {
+          this.feedback.success('auth.register.success');
+          void this.router.navigate(['/login']);
+        },
+        () => {
+          this.error.set('auth.register.failed');
+        },
+      );
   }
 }

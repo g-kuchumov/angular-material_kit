@@ -13,7 +13,7 @@ import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslocoDirective } from '@ngneat/transloco';
 
-import { DepartmentId, UserSummary } from '@amk/domain-users-model';
+import { DepartmentId, Gender, UserSummary } from '@amk/domain-users-model';
 
 export interface UserFormDialogData {
   readonly title: string;
@@ -22,8 +22,13 @@ export interface UserFormDialogData {
 }
 
 export interface UserFormValue {
+  readonly login: string;
   readonly email: string;
-  readonly displayName: string;
+  readonly lastName: string;
+  readonly firstName: string;
+  readonly middleName?: string;
+  readonly gender: Gender;
+  readonly phone?: string;
   readonly departmentId: DepartmentId;
 }
 
@@ -51,11 +56,70 @@ export interface UserFormValue {
       <mat-dialog-content>
         <form [formGroup]="form" (ngSubmit)="save()" novalidate>
           <mat-form-field appearance="outline">
-            <mat-label id="user-form-name-label">{{ t('users.list.name') }}</mat-label>
-            <input aria-labelledby="user-form-name-label" formControlName="displayName" matInput required type="text" />
-            @if (form.controls.displayName.hasError('required')) {
-              <mat-error>{{ t('users.list.nameRequired') }}</mat-error>
-            }
+            <mat-label id="user-form-login-label">{{ t('users.list.login') }}</mat-label>
+            <input
+              aria-labelledby="user-form-login-label"
+              autocomplete="username"
+              formControlName="login"
+              matInput
+              required
+              type="text"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label id="user-form-last-name-label">{{ t('users.list.lastName') }}</mat-label>
+            <input
+              aria-labelledby="user-form-last-name-label"
+              autocomplete="family-name"
+              formControlName="lastName"
+              matInput
+              required
+              type="text"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label id="user-form-first-name-label">{{ t('users.list.firstName') }}</mat-label>
+            <input
+              aria-labelledby="user-form-first-name-label"
+              autocomplete="given-name"
+              formControlName="firstName"
+              matInput
+              required
+              type="text"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label id="user-form-middle-name-label">{{ t('users.list.middleName') }}</mat-label>
+            <input
+              aria-labelledby="user-form-middle-name-label"
+              autocomplete="additional-name"
+              formControlName="middleName"
+              matInput
+              type="text"
+            />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label id="user-form-gender-label">{{ t('users.list.gender') }}</mat-label>
+            <mat-select aria-labelledby="user-form-gender-label" formControlName="gender" required>
+              <mat-option value="male">{{ t('users.profile.genders.male') }}</mat-option>
+              <mat-option value="female">{{ t('users.profile.genders.female') }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label id="user-form-phone-label">{{ t('users.list.phone') }}</mat-label>
+            <input
+              aria-labelledby="user-form-phone-label"
+              autocomplete="tel"
+              formControlName="phone"
+              inputmode="tel"
+              matInput
+              type="tel"
+            />
           </mat-form-field>
 
           <mat-form-field appearance="outline">
@@ -68,7 +132,7 @@ export interface UserFormValue {
               required
               type="email"
             />
-            @if (form.controls.email.hasError('required')) {
+            @if (form.controls.email.hasError('required') || form.controls.email.hasError('email')) {
               <mat-error>{{ t('users.list.emailRequired') }}</mat-error>
             }
           </mat-form-field>
@@ -106,15 +170,29 @@ export class UserFormDialog {
   public readonly data = inject<UserFormDialogData>(MAT_DIALOG_DATA);
 
   public readonly form = new FormGroup({
-    displayName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    login: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    middleName: new FormControl('', { nonNullable: true }),
+    gender: new FormControl<Gender>('male', { nonNullable: true, validators: [Validators.required] }),
+    phone: new FormControl('', { nonNullable: true }),
     departmentId: new FormControl<DepartmentId>('', { nonNullable: true, validators: [Validators.required] }),
   });
 
   constructor() {
     if (this.data.user) {
-      const { displayName, email, departmentId } = this.data.user;
-      this.form.setValue({ displayName, email, departmentId });
+      const { login, email, lastName, firstName, middleName, gender, phone, departmentId } = this.data.user;
+      this.form.setValue({
+        login,
+        email,
+        lastName,
+        firstName,
+        middleName: middleName ?? '',
+        gender,
+        phone: phone ?? '',
+        departmentId,
+      });
     }
   }
 
@@ -124,7 +202,17 @@ export class UserFormDialog {
       return;
     }
 
-    this.dialogRef.close(this.form.getRawValue());
+    const { login, email, lastName, firstName, middleName, gender, phone, departmentId } = this.form.getRawValue();
+    this.dialogRef.close({
+      login,
+      email,
+      lastName,
+      firstName,
+      middleName: middleName || undefined,
+      gender,
+      phone: phone || undefined,
+      departmentId,
+    });
   }
 
   public cancel(): void {

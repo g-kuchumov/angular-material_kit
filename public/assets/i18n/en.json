@@ -37,6 +37,9 @@
       "settings": "Settings",
       "logout": "Sign out"
     },
+    "hint": {
+      "title": "Details"
+    },
     "confirm": "Confirm",
     "cancel": "Cancel",
     "dismiss": "Dismiss",
@@ -177,9 +180,6 @@
     },
     "register": {
       "title": "Sign Up",
-      "name": "Name",
-      "nameRequired": "Name is required",
-      "nameMinLength": "Name must be at least 2 characters long",
       "email": "Email",
       "emailRequired": "Email is required",
       "emailInvalid": "Please enter a valid email address",
@@ -201,7 +201,15 @@
       "submit": "Sign Up",
       "haveAccount": "Already have an account?",
       "login": "Sign In",
-      "failed": "Registration failed. Check the form data."
+      "failed": "Registration failed. Check the form data.",
+      "success": "Account created. You can sign in now.",
+      "lastName": "Last name",
+      "lastNameRequired": "Enter last name",
+      "firstName": "First name",
+      "firstNameRequired": "Enter first name",
+      "middleName": "Middle name",
+      "gender": "Gender",
+      "phone": "Phone"
     }
   },
   "forbidden": {
@@ -212,6 +220,8 @@
   "users": {
     "profile": {
       "title": "My profile",
+      "edit": "Edit profile",
+      "identityNote": "Name, gender, passport data and other identifying details can only be changed by authorized staff.",
       "email": "Email",
       "department": "Department",
       "status": "Status",
@@ -230,7 +240,68 @@
       "avatarUrl": "Avatar URL",
       "save": "Save profile",
       "saved": "Changes saved",
-      "loading": "Loading profile…"
+      "saveFailed": "Could not save changes. Try again.",
+      "loading": "Loading profile…",
+      "login": "Login",
+      "phone": "Phone",
+      "gender": "Gender",
+      "lastName": "Last name",
+      "firstName": "First name",
+      "middleName": "Middle name",
+      "lastNameRequired": "Last name is required",
+      "firstNameRequired": "First name is required",
+      "genders": {
+        "male": "Male",
+        "female": "Female"
+      },
+      "student": {
+        "title": "Student",
+        "branch": "Branch",
+        "status": "Status",
+        "needsDormitory": "Needs dormitory",
+        "benefit": "Benefit category",
+        "enrollments": "Enrollments",
+        "course": "year",
+        "kinds": {
+          "main": "Main",
+          "additional": "Additional (continuing ed.)"
+        },
+        "statuses": {
+          "active": "Active",
+          "graduated": "Graduated",
+          "expelled": "Expelled",
+          "leave": "Leave"
+        },
+        "enrollmentStatuses": {
+          "active": "Active",
+          "completed": "Completed",
+          "expelled": "Expelled",
+          "leave": "Leave"
+        }
+      },
+      "staff": {
+        "title": "Employee",
+        "branch": "Branch",
+        "position": "Position",
+        "status": "Status",
+        "positions": {
+          "teacher": "Teacher",
+          "commandant": "Commandant",
+          "admin": "Administrator",
+          "accountant": "Accountant",
+          "other": "Other"
+        },
+        "statuses": {
+          "active": "Active",
+          "dismissed": "Dismissed"
+        }
+      },
+      "avatar": "User avatar",
+      "roles": {
+        "STUDENT": "Student",
+        "STAFF": "Employee"
+      },
+      "editTitle": "Edit profile"
     },
     "list": {
       "title": "Users",
@@ -276,7 +347,13 @@
       "deleted": "User deleted",
       "statusUpdated": "User status updated",
       "failed": "Failed to update user",
-      "empty": "No users found"
+      "empty": "No users found",
+      "login": "Login",
+      "lastName": "Last name",
+      "firstName": "First name",
+      "middleName": "Middle name",
+      "gender": "Gender",
+      "phone": "Phone"
     }
   },
   "access": {

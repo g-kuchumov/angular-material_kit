@@ -30,20 +30,34 @@ describe('UsersService', () => {
   it('создаёт пользователя и запрещает дубли email', async () => {
     const api = TestBed.inject(USERS_API);
 
-    const created = await api.createUser({ email: 'NEW@AMK.LOCAL', displayName: 'Новый', departmentId: 'it' });
+    const created = await api.createUser({
+      login: 'new',
+      email: 'NEW@AMK.LOCAL',
+      lastName: 'Новый',
+      firstName: 'Пользователь',
+      gender: 'male',
+      departmentId: 'it',
+    });
 
     expect(created.email).toBe('new@amk.local');
-    expect((await api.getById(created.id)).displayName).toBe('Новый');
+    expect((await api.getById(created.id)).displayName).toBe('Новый Пользователь');
     await expect(
-      api.createUser({ email: 'new@amk.local', displayName: 'Дубль', departmentId: 'it' }),
+      api.createUser({
+        login: 'new2',
+        email: 'new@amk.local',
+        lastName: 'Дубль',
+        firstName: 'Пользователь',
+        gender: 'male',
+        departmentId: 'it',
+      }),
     ).rejects.toThrow();
   });
 
   it('изменяет и удаляет пользователя', async () => {
     const api = TestBed.inject(USERS_API);
 
-    await api.updateUser('u-3', { displayName: 'Виктор Обновлённый', status: 'active' });
-    expect((await api.getById('u-3')).displayName).toBe('Виктор Обновлённый');
+    await api.updateUser('u-3', { lastName: 'Сидоров', firstName: 'Виктор', status: 'active' });
+    expect((await api.getById('u-3')).displayName).toBe('Сидоров Виктор Алексеевич');
 
     await api.deleteUser('u-3');
     await expect(api.getById('u-3')).rejects.toThrow();

@@ -16,7 +16,7 @@ import { Permission } from '@amk/domain-access-model';
 import { AUTH_API } from '@amk/domain-auth-api';
 import { BRANCH_API } from '@amk/domain-branches-api';
 import { Branch, BranchId } from '@amk/domain-branches-model';
-import { ListState } from '@amk/shared-ui-feedback';
+import { HintIcon, ListState } from '@amk/shared-ui-feedback';
 import { MatButton } from '@angular/material/button';
 
 export type AccessLevel = 'none' | 'read' | 'write';
@@ -52,6 +52,7 @@ type ActionKey = 'read' | 'update';
     MatTableModule,
     MatTooltip,
     TranslocoDirective,
+    HintIcon,
     ListState,
     FormsModule,
     MatButton,

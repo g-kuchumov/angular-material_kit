@@ -3,6 +3,7 @@ import { computed, Provider, signal } from '@angular/core';
 import { USERS_API, UsersApi } from '@amk/domain-users-api';
 import {
   CreateUserRequest,
+  formatUserDisplayName,
   UpdateProfileRequest,
   UpdateUserRequest,
   UserDetail,
@@ -15,17 +16,32 @@ import {
 const TEST_USERS: readonly UserDetail[] = [
   {
     id: 'test-user',
+    login: 'test',
     email: 'test@amk.local',
-    displayName: 'Тестовый пользователь',
+    lastName: 'Тестовый',
+    firstName: 'Пользователь',
+    displayName: 'Тестовый Пользователь',
+    gender: 'male',
+    phone: '+7 900 000-00-00',
     departmentId: 'it',
     status: 'active',
+    roles: ['STAFF'],
+    staffProfile: {
+      branchName: 'Главный корпус',
+      position: 'admin',
+      status: 'active',
+    },
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   },
   {
     id: 'test-it',
+    login: 'it',
     email: 'it@amk.local',
+    lastName: 'Сотрудник',
+    firstName: 'ИТ',
     displayName: 'Сотрудник ИТ',
+    gender: 'male',
     departmentId: 'it',
     status: 'active',
     createdAt: '2026-01-01T00:00:00.000Z',
@@ -33,8 +49,12 @@ const TEST_USERS: readonly UserDetail[] = [
   },
   {
     id: 'test-hr',
+    login: 'hr',
     email: 'hr@amk.local',
+    lastName: 'Сотрудник',
+    firstName: 'HR',
     displayName: 'Сотрудник HR',
+    gender: 'female',
     departmentId: 'hr',
     status: 'active',
     createdAt: '2026-01-01T00:00:00.000Z',
@@ -42,9 +62,45 @@ const TEST_USERS: readonly UserDetail[] = [
   },
 ];
 
+function optional(value: string | undefined): string | undefined {
+  return value?.trim() ? value.trim() : undefined;
+}
+
 function toSummary(user: UserDetail): UserSummary {
-  const { id, email, displayName, departmentId, status, avatarUrl } = user;
-  return { id, email, displayName, departmentId, status, avatarUrl };
+  const {
+    id,
+    login,
+    email,
+    lastName,
+    firstName,
+    middleName,
+    displayName,
+    gender,
+    phone,
+    departmentId,
+    status,
+    avatarUrl,
+    roles,
+    studentProfile,
+    staffProfile,
+  } = user;
+  return {
+    id,
+    login,
+    email,
+    lastName,
+    firstName,
+    middleName,
+    displayName,
+    gender,
+    phone,
+    departmentId,
+    status,
+    avatarUrl,
+    roles,
+    studentProfile,
+    staffProfile,
+  };
 }
 
 /** Тестовый дублёр пользовательского домена: данные без HttpClient. */
@@ -67,7 +123,8 @@ class TestUsersApi implements UsersApi {
 
     return this.detailState()
       .filter((user) => {
-        const matchesSearch = !search || user.displayName.toLowerCase().includes(search);
+        const matchesSearch =
+          !search || `${user.displayName} ${user.email} ${user.login}`.toLowerCase().includes(search);
         const matchesDepartment = !query.departmentId || user.departmentId === query.departmentId;
         return matchesSearch && matchesDepartment;
       })
@@ -98,7 +155,18 @@ class TestUsersApi implements UsersApi {
       return Promise.reject(new Error('Текущий пользователь не загружен'));
     }
 
-    this.detailState.update((users) => users.map((user) => (user.id === current.id ? { ...user, ...patch } : user)));
+    this.detailState.update((users) =>
+      users.map((user) => {
+        if (user.id !== current.id) return user;
+        const next = {
+          ...user,
+          ...(patch.email !== undefined ? { email: patch.email.trim().toLowerCase() } : {}),
+          ...(patch.phone !== undefined ? { phone: optional(patch.phone) } : {}),
+          ...(patch.avatarUrl !== undefined ? { avatarUrl: optional(patch.avatarUrl) } : {}),
+        };
+        return next;
+      }),
+    );
     const refreshed = this.detailState().find((user) => user.id === current.id);
     this.currentUserState.set(refreshed ? toSummary(refreshed) : null);
     return Promise.resolve();
@@ -115,8 +183,14 @@ class TestUsersApi implements UsersApi {
     this.nextUserId += 1;
     const user: UserDetail = {
       id,
+      login: input.login,
       email: input.email,
-      displayName: input.displayName,
+      lastName: input.lastName,
+      firstName: input.firstName,
+      middleName: input.middleName,
+      displayName: formatUserDisplayName(input),
+      gender: input.gender,
+      phone: input.phone,
       departmentId: input.departmentId,
       status: input.status ?? 'pending',
       createdAt: now,
@@ -132,12 +206,21 @@ class TestUsersApi implements UsersApi {
       return Promise.reject(new Error(`Пользователь ${id} не найден`));
     }
 
-    const updated: UserDetail = {
+    const next = {
       ...existing,
+      ...(patch.login ? { login: patch.login } : {}),
       ...(patch.email ? { email: patch.email } : {}),
-      ...(patch.displayName ? { displayName: patch.displayName } : {}),
+      ...(patch.lastName ? { lastName: patch.lastName } : {}),
+      ...(patch.firstName ? { firstName: patch.firstName } : {}),
+      middleName: patch.middleName !== undefined ? optional(patch.middleName) : existing.middleName,
+      ...(patch.gender ? { gender: patch.gender } : {}),
+      phone: patch.phone !== undefined ? optional(patch.phone) : existing.phone,
       ...(patch.departmentId ? { departmentId: patch.departmentId } : {}),
       ...(patch.status ? { status: patch.status } : {}),
+    };
+    const updated: UserDetail = {
+      ...next,
+      displayName: formatUserDisplayName(next),
       updatedAt: new Date().toISOString(),
     };
     this.detailState.update((users) => users.map((user) => (user.id === id ? updated : user)));

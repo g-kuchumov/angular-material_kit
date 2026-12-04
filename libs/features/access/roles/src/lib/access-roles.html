@@ -1,7 +1,9 @@
 <ng-container *transloco="let t">
   <div class="media-viewer">
-    <h2>{{ t('access.roles.title') }}</h2>
-    <p class="table-note">{{ t('access.roles.note') }}</p>
+    <h2>
+      {{ t('access.roles.title') }}
+      <amk-hint-icon [text]="t('access.roles.note')" />
+    </h2>
 
     @if (pending(); as requestId) {
       <p class="tertiary" role="status">{{ t('access.roles.pending') }} {{ requestId }}</p>
